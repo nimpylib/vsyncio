@@ -14,35 +14,32 @@ import pkg/pyerrors/[simperr, oserr]
 
 import ../private/[jsutils, consts, blksize]
 import ../extra/isatty
-import ./private/[helpers, macros]
+import ./private/[helpers, macros, conditions]
+import ./rawio/[base, fileio]
+export base
+export fileio except shallowFileHandle, filePos, posIsSet
 import ./iobase
 
-type FileHandle = iobase.FileHandle  # shadow system's syncio.FileHandle
+shallowFileHandle
 
-type
-  RawIOBase* = ref object of IOBase
-    writable*: bool
-
-  FileIO* = ref object of RawIOBase
-    name*: string
-    fd*: FileHandle
-    filePos: int64  ## used for getFilePos and after setFilePos
-    # XXX: tho Deno.File has seek[Sync], it lacks tell (
-    #   NOTE: `seek(0, 1)` will error on unseekable so cannot be used)
-    posIsSet: bool
-  NodeFileIO = ref object of FileIO
-  DenoFileIO = ref object of FileIO
+nodenoOrPure:
+  type NodeFileIO = ref object of FileIO
+do:
+  type DenoFileIO = ref object of FileIO
     denoFile: JsObject
-
-method getFileHandle*(f: FileIO): FileHandle {.raises: [].} = f.fd
-method getBlkSize*(f: FileIO): Blksize {.raises: [OSError].} =
+do:
+  discard
+using f: FileIO
+method getFileHandle*(f): FileHandle {.raises: [].} = f.fd
+method getBlkSize*(f): Blksize {.raises: [OSError].} =
   result = DEFAULT_BUFFER_SIZE
   when StatHasBlksize:
     try:
       result = statAttr(f.fd.int, st_blksize)
     except AttributeError: discard
 
-method getBlkSize*(f: DenoFileIO): auto {.raises: [OSError].} =
+denoOnly:
+ method getBlkSize*(f: DenoFileIO): auto {.raises: [OSError].} =
   var st: Stat
   catchJsErrAndRaise: st = f.denoFile.statSync().to Stat
   try:
@@ -50,9 +47,10 @@ method getBlkSize*(f: DenoFileIO): auto {.raises: [OSError].} =
   except AttributeError:
     return DEFAULT_BUFFER_SIZE
 
-method isatty*(f: FileIO): bool = isatty(f.fd.cint)
+method isatty*(f): bool = isatty(f.fd.cint)
 
-method isatty*(f: DenoFileIO): bool =
+denoOnly:
+ method isatty*(f: DenoFileIO): bool =
   f.denoFile.isTerminal().to bool
 
 method initBufAsPy*(f: RawIOBase; buf: int) =
@@ -60,26 +58,28 @@ method initBufAsPy*(f: RawIOBase; buf: int) =
 method pushCharBack*(f: RawIOBase; c: char) =
   raise newException(IOError, "cannot ungetc for raw IO on JS backend")
 
-proc newFileIO*(fd: FileHandle, name: string, mode: FileMode,
-    ): FileIO =
-  ## For NodeJs backend. As Deno doesn't has file handle API since v2
-  let append = mode == fmAppend
-  result = NodeFileIO(fd: fd, name: name,
-    writable: mode != fmRead)
-  if append:
-    result.filePos = result.getFileSize()
+nodenoOrPure:
+  proc newFileIO*(fd: FileHandle, name: string, mode: FileMode,
+      ): FileIO =
+    ## For NodeJs backend. As Deno doesn't has file handle API since v2
+    let append = mode == fmAppend
+    result = NodeFileIO(fd: fd, name: name,
+      writable: mode != fmRead)
+    if append:
+      result.filePos = result.getFileSize()
+do:
+  proc newDenoFileIO*(denoFile: JsObject,
+      name: string, mode: FileMode,
+      fd = FileHandle(-1)): FileIO =
+    let append = mode == fmAppend
+    result = DenoFileIO(fd: fd, denoFile: denoFile,
+      name: name,
+      writable: mode != fmRead)
+    if append:
+      result.filePos = result.getFileSize()
+do:
+  discard
 
-proc newDenoFileIO*(denoFile: JsObject,
-    name: string, mode: FileMode,
-    fd = FileHandle(-1)): FileIO =
-  let append = mode == fmAppend
-  result = DenoFileIO(fd: fd, denoFile: denoFile,
-    name: name,
-    writable: mode != fmRead)
-  if append:
-    result.filePos = result.getFileSize()
-
-using f: FileIO
 method setFilePos*(f; pos: int64,
     rel: FileSeekPos = fspSet) {.raises: [IOError].} =
   f.posIsSet = true
@@ -93,7 +93,8 @@ method setFilePos*(f; pos: int64,
 
 method getFilePos*(f): int64 {.raises: [].} = f.filePos
 
-method setFilePos*(f: DenoFileIO; pos: int64,
+denoOnly:
+ method setFilePos*(f: DenoFileIO; pos: int64,
     rel: FileSeekPos = fspSet) =
   procCall setFilePos(FileIO(f), pos, rel)
   jsTryAsIOError:
@@ -134,55 +135,68 @@ genReadWriteTypedArray write, buf: f.write(buf, 0, buf.len)
 template genReadWriteTypedArrayX(T: typedesc; read, body) {.dirty.} =
   genReadWriteTypedArrayX T, read, noOp, body
 
-proc posParam(f: NodeFileIO; bigInt: static[bool] = true): JsObject =
+nodenoOrPure:
+ proc posParam(f: NodeFileIO; bigInt: static[bool] = true): JsObject =
   # NOTE: node's `fs` requires a JS `number` here.
   #   As writeSync doesn't accept BigInt (while readSync does)
   if f.posIsSet:
     when bigInt: f.filePos.toJs
     else: cint(f.filePos).toJs
   else: jsNull
-NodeFileIO.genReadWriteTypedArrayX read:
+do: discard
+do: discard
+
+nodenoOrPure:
+ NodeFileIO.genReadWriteTypedArrayX read:
   ioDoRes fsReadSync(f.fd.cint, buf, offset, len, f.posParam)
-DenoFileIO.genReadWriteTypedArrayX read:
+do:
+ DenoFileIO.genReadWriteTypedArrayX read:
   ioDoRes denoReadSync(f.denoFile, buf.subarray(offset, offset+len))
+do: discard
 
-NodeFileIO.genReadWriteTypedArrayX write:
+nodenoOrPure:
+ NodeFileIO.genReadWriteTypedArrayX write:
   ioDoRes fsWriteSync(f.fd.cint, buf, offset, len, f.posParam(false))
-DenoFileIO.genReadWriteTypedArrayX write:
+do:
+ DenoFileIO.genReadWriteTypedArrayX write:
   ioDoRes denoWriteSync(f.denoFile, buf.subarray(offset, offset+len))
+do: discard
 
-method getFileSize*(f: NodeFileIO): int64 =
+
+nodenoOrPure:
+ method getFileSize*(f: NodeFileIO): int64 =
   jsTryAsIOError:
     result = int64(jsFstatSize(fsFstatSync(f.fd.cint)))
-
-method getFileSize*(f: DenoFileIO): int64 =
+do:
+ method getFileSize*(f: DenoFileIO): int64 =
   jsTryAsIOError:
     result = int64(denoSeekSync(f.denoFile, 0, 2))
     discard denoSeekSync(f.denoFile, f.filePos, fspSet.ord.cint)
+do: discard
 
-template flushImpl =
+# NOTE: these are `flush` (not `flushFile`) overrides, matching
+#   `IOBase.flush`'s `raises: [IOError]` contract; the base
+#   `IOBase.flushFile` calls `flush` and swallows its errors
+method flush*(f) =
   if f.closed:
     raise newException(IOError, ioOnClosedErrMsg)
-template genFlush(flushFile) {.dirty.} =
-  method flushFile*(f: NodeFileIO) =
-    flushImpl
 
-  method flushFile*(f: DenoFileIO) =
-    flushImpl
-genFlush flush
-
-method close*(f: NodeFileIO) {.raises: [].} =
+nodenoOrPure:
+ method close*(f: NodeFileIO) {.raises: [].} =
   # we shall not set f.fd to -1 as we need
   #   node to raise error with EBADF errno when acting on closed file
   # otherwise, a
   #   `RangeError: The value of "fd" is out of range. It must be >= 0 && <= 2147483647. Received -1`
   #   will be thrown
+  if not f.closed:
+    fsCloseSync(f.fd.cint)
   procCall(RawIOBase(f).close())
-  fsCloseSync(f.fd.cint)
-
-method close*(f: DenoFileIO) {.raises: [].} =
+do:
+ method close*(f: DenoFileIO) {.raises: [].} =
   # we shall not set f.denoFile to jsUndefined as we need
   #   with the same reason above.
+  if not f.closed:
+    denoClose(f.denoFile)
   procCall(RawIOBase(f).close())
-  denoClose(f.denoFile)
+do: discard
 
