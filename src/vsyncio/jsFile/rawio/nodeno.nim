@@ -1,0 +1,139 @@
+
+import std/jsffi
+import pkg/pyosstat/[stat, jsStat]
+import pkg/pyerrors/[simperr, oserr]
+import pkg/jscompat/utils/catchJsErr
+import ../private/[helpers, macros, conditions]
+import ./private/utils
+import ./fileio
+
+shallowFileHandle
+
+nodenoOrPure:
+  type NodeFileIO = ref object of FileIO
+do:
+  type DenoFileIO = ref object of FileIO
+    denoFile: JsObject
+do: discard
+
+denoOnly:
+ method getBlkSize*(f: DenoFileIO): auto {.raises: [OSError].} =
+  var st: Stat
+  catchJsErrAndRaise: st = f.denoFile.statSync().to Stat
+  try:
+    result = st.st_blksize
+  except AttributeError:
+    return DEFAULT_BUFFER_SIZE
+
+denoOnly:
+ method isatty*(f: DenoFileIO): bool =
+  f.denoFile.isTerminal().to bool
+
+nodenoOrPure:
+  proc newFileIO*(fd: FileHandle, name: string, mode: FileMode,
+      ): FileIO =
+    ## For NodeJs backend. As Deno doesn't has file handle API since v2
+    let append = mode == fmAppend
+    result = NodeFileIO(fd: fd, name: name,
+      writable: mode != fmRead)
+    if append:
+      result.filePos = result.getFileSize()
+do:
+  proc newDenoFileIO*(denoFile: JsObject,
+      name: string, mode: FileMode,
+      fd = FileHandle(-1)): FileIO =
+    let append = mode == fmAppend
+    result = DenoFileIO(fd: fd, denoFile: denoFile,
+      name: name,
+      writable: mode != fmRead)
+    if append:
+      result.filePos = result.getFileSize()
+do: discard
+
+denoOnly:
+ method setFilePos*(f: DenoFileIO; pos: int64,
+    rel: FileSeekPos = fspSet) =
+  procCall setFilePos(FileIO(f), pos, rel)
+  jsTryAsIOError:
+    discard denoSeekSync(f.denoFile, pos, rel.ord.cint)
+
+#[
+TSV Table: Reasons why `A single read() or write() may return shorter number than required`
+
+Cause	Typical FD type	What happens	Return value
+End of file reached	Regular file	Fewer bytes remain than requested	> 0 short count; 0 means EOF
+Signal interruption	Any	Signal delivered mid-transfer	-1 + EINTR (no bytes yet), or short count if some bytes moved opengroup.org
+Internal buffer limit	Pipe / FIFO / tty	Only what fits in the pipe buffer (typically 64 KB on Linux) or one line of terminal input is available github.com	Short count
+Data not yet available	Socket, pipe	Only the bytes currently in the kernel buffer are returned ibm.com	Short count
+Non-blocking, would block	Any with O_NONBLOCK	No data ready to move	-1 + EAGAIN/EWOULDBLOCK die.net
+Kernel size cap	Any (Linux)	write() transfers at most 0x7ffff000 ≈ 2 GB per call man7.org	Short count
+Direct I/O partial failure	Regular file (O_DIRECT)	Error may occur mid-transfer	Short count; file offset considered inconsistent man7.org
+]#
+
+template ioDoRes(body) =
+  jsTryAsIOError:
+    result = int body
+  f.filePos.inc result
+
+{.pragma: noOp.}
+template genReadWriteTypedArrayX(T: typedesc; read, body) {.dirty.} =
+  genReadWriteTypedArrayX T, read, noOp, body
+
+nodenoOrPure:
+ proc posParam(f: NodeFileIO; bigInt: static[bool] = true): JsObject =
+  # NOTE: node's `fs` requires a JS `number` here.
+  #   As writeSync doesn't accept BigInt (while readSync does)
+  if f.posIsSet:
+    when bigInt: f.filePos.toJs
+    else: cint(f.filePos).toJs
+  else: jsNull
+do: discard
+do: discard
+
+nodenoOrPure:
+ NodeFileIO.genReadWriteTypedArrayX read:
+  ioDoRes fsReadSync(f.fd.cint, buf, offset, len, f.posParam)
+do:
+ DenoFileIO.genReadWriteTypedArrayX read:
+  ioDoRes denoReadSync(f.denoFile, buf.subarray(offset, offset+len))
+do: discard
+
+nodenoOrPure:
+ NodeFileIO.genReadWriteTypedArrayX write:
+  ioDoRes fsWriteSync(f.fd.cint, buf, offset, len, f.posParam(false))
+do:
+ DenoFileIO.genReadWriteTypedArrayX write:
+  ioDoRes denoWriteSync(f.denoFile, buf.subarray(offset, offset+len))
+do: discard
+
+
+nodenoOrPure:
+ method getFileSize*(f: NodeFileIO): int64 =
+  jsTryAsIOError:
+    result = int64(jsFstatSize(fsFstatSync(f.fd.cint)))
+do:
+ method getFileSize*(f: DenoFileIO): int64 =
+  jsTryAsIOError:
+    result = int64(denoSeekSync(f.denoFile, 0, 2))
+    discard denoSeekSync(f.denoFile, f.filePos, fspSet.ord.cint)
+do: discard
+
+nodenoOrPure:
+ method close*(f: NodeFileIO) {.raises: [].} =
+  # we shall not set f.fd to -1 as we need
+  #   node to raise error with EBADF errno when acting on closed file
+  # otherwise, a
+  #   `RangeError: The value of "fd" is out of range. It must be >= 0 && <= 2147483647. Received -1`
+  #   will be thrown
+  if not f.closed:
+    fsCloseSync(f.fd.cint)
+  procCall(RawIOBase(f).close())
+do:
+ method close*(f: DenoFileIO) {.raises: [].} =
+  # we shall not set f.denoFile to jsUndefined as we need
+  #   with the same reason above.
+  if not f.closed:
+    denoClose(f.denoFile)
+  procCall(RawIOBase(f).close())
+do: discard
+
