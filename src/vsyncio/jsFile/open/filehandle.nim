@@ -1,12 +1,12 @@
 
 from ../private/conditions import Node, Deno, Pure
-when not Deno:
-  import pkg/jscompat/utils/deno
 import ../[stdios, bufferedio, rawio]
 include ./comm
 
-template DenoNoFdHint = discard
-# Deno does not allow opening arbitrary file descriptors.
+when not Pure and not Node:
+  import pkg/jsbuiltins/denoDetect
+  template DenoNoFdHint = discard
+  # Deno does not allow opening arbitrary file descriptors.
 
 proc open*(f: var File, filehandle: FileHandle,
     mode: FileMode = fmRead; buffering = -1): bool =
@@ -32,10 +32,11 @@ proc open*(f: var File, filehandle: FileHandle,
         DenoNoFdHint
         return false
     let name = "<fd " & $fd & ">"
+    let raw = newNodenoFileIO(filehandle, name, mode)
     if buffering == 0:
-      f = newFileIO(filehandle, name, mode)
+      f = raw
     else:
-      f = new[BufferedIOBase](name, filehandle, mode)
+      f = new[BufferedIOBase](raw)
       f.initBufAsPyInternal buffering
     return true
 

@@ -1,4 +1,5 @@
 
+import pkg/jsbuiltins/denoDetect
 const
   Node* = defined(nodejs)
   Deno* = defined(deno)
@@ -23,3 +24,12 @@ template denoOrPure*(deno, pure) {.dirty.} =
 template denoOnly*(deno) {.dirty.} =
   bind Node, Pure
   when not Node and not Pure: deno
+
+template nodenoExpr*(node, deno): untyped =
+  bind Node, Deno, inDeno
+  when Node: node
+  elif Deno: deno
+  else:
+    if inDeno: deno
+    else: node
+

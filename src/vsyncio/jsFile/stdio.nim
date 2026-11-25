@@ -1,9 +1,12 @@
 
-import std/[jsconsole, strutils]
+import std/jsconsole
 import pkg/handy_sugars/assumes
 import pkg/jscompat/utils/dispatch
 import ../private/jsutils
 import ./bufferedio
+import ./private/conditions
+when not Node:
+  import std/strutils
 export bufferedio.FileHandle
 
 type
@@ -24,12 +27,13 @@ impProcessStdio void, stdout, write
 impProcessStdio void, stderr, write
 
 template processOr(ifDo, elseDo) =
-  when defined(nodejs): ifDo
+  when Node: ifDo
   else:
     if notHasProcess: elseDo
     else: ifDo
 
-proc bufferedWrite(f: StdioFile, s: string|cstring) =
+when not Node:
+ proc bufferedWrite(f: StdioFile, s: string|cstring) =
   ## cache until a '\n' appears, then flush each complete line via `writeLine`
   f.lineBuf.add s
   var i = 0

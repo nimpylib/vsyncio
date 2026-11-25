@@ -1,9 +1,11 @@
 
 import std/jsffi
-import pkg/jscompat/utils/[dispatch, deno]
+import pkg/jscompat/utils/dispatch
 import pkg/pyerrors/oserr
 import pkg/errno/errnoUtils
 from ../private/conditions import Node, Deno, Pure, useVIO
+when not useVIO and not Node:
+  import pkg/jsbuiltins/denoDetect
 import ../../private/jsutils
 import ../[rawio, bufferedio]
 import ../private/helpers
@@ -37,10 +39,10 @@ proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): boo
       ]
       if raw.isNil:
         var fd: cint = -1
-        catchJsErrAndSetErrno:
+        catchJsErrAndSetErrno block:
           fd = fsOpenSync(cstring p, jsPrivOpenFlags[mode])
         if fd < 0: return false
-        raw = newFileIO(FileHandle fd, p, mode)
+        raw = newNodenoFileIO(FileHandle fd, p, mode)
   if buffering == 0:
     f = raw
   else:

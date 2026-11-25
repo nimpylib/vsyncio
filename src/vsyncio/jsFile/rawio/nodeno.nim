@@ -1,9 +1,11 @@
 
 import std/jsffi
-import pkg/pyosstat/[stat, jsStat]
-import pkg/pyerrors/[simperr, oserr]
 import pkg/jscompat/utils/catchJsErr
+import pkg/handy_sugars/assumes
 import ../private/[helpers, macros, conditions]
+denoOnly:
+  import pkg/pyosstat/[stat, jsStat]
+  import pkg/pyerrors/[simperr, oserr]
 import ./private/utils
 import ./fileio
 
@@ -29,26 +31,36 @@ denoOnly:
  method isatty*(f: DenoFileIO): bool =
   f.denoFile.isTerminal().to bool
 
-nodenoOrPure:
-  proc newFileIO*(fd: FileHandle, name: string, mode: FileMode,
-      ): FileIO =
-    ## For NodeJs backend. As Deno doesn't has file handle API since v2
-    let append = mode == fmAppend
-    result = NodeFileIO(fd: fd, name: name,
-      writable: mode != fmRead)
-    if append:
-      result.filePos = result.getFileSize()
-do:
+proc init(result: FileIO; fd: FileHandle, name: string, mode: FileMode,
+    ) =
+  ## .. warning:: For Deno backend fd must be 0,1,2 (As Deno doesn't has file handle API since v2)
+  let append = mode == fmAppend
+  result.fd = fd
+  result.name = name
+  result.writable = mode != fmRead
+  if append:
+    result.filePos = result.getFileSize()
+
+proc newNodenoFileIO*(fd: FileHandle, name: string, mode: FileMode,
+    ): FileIO =
+  ## .. warning:: For Deno backend `fd` must be 0,1,2 (As Deno doesn't has file handle API since v2)
+  result = nodenoExpr(new NodeFileIO, block:
+    let denoFile = case fd.int
+      of 0: jsExpr"Deno.stdin"
+      of 1: jsExpr"Deno.stdout"
+      of 2: jsExpr"Deno.stderr"
+      else:
+        unreachable
+    DenoFileIO(denoFile: denoFile)
+  )
+  result.init(fd, name, mode)
+
+denoOnly:
   proc newDenoFileIO*(denoFile: JsObject,
       name: string, mode: FileMode,
       fd = FileHandle(-1)): FileIO =
-    let append = mode == fmAppend
-    result = DenoFileIO(fd: fd, denoFile: denoFile,
-      name: name,
-      writable: mode != fmRead)
-    if append:
-      result.filePos = result.getFileSize()
-do: discard
+    result = DenoFileIO(denoFile: denoFile)
+    result.init(fd, name, mode)
 
 denoOnly:
  method setFilePos*(f: DenoFileIO; pos: int64,
