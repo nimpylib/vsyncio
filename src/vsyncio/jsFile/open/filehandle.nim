@@ -1,5 +1,7 @@
 
-import pkg/jscompat/utils/deno
+from ../private/conditions import Node, Deno, Pure
+when not Deno:
+  import pkg/jscompat/utils/deno
 import ../[stdios, bufferedio, rawio]
 include ./comm
 
@@ -18,10 +20,17 @@ proc open*(f: var File, filehandle: FileHandle,
   of 1: retf stdout
   of 2: retf stderr
   else: discard
-  if inDeno:
+  when Deno:
     DenoNoFdHint
     return false
+  elif Pure:
+    # no (real) file handles exist on pure-JS targets
+    return false
   else:
+    when not Node:
+      if inDeno:
+        DenoNoFdHint
+        return false
     let name = "<fd " & $fd & ">"
     if buffering == 0:
       f = newFileIO(filehandle, name, mode)

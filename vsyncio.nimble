@@ -23,7 +23,8 @@ template pylib(x, ver) =
 
 pylib "handy_sugars", " ^= 0.1.0"
 pylib "pyerrors", " ^= 0.1.0"
-pylib "jscompat", " ^= 0.1.9"
+pylib "jscompat", " ^= 0.1.11"
+pylib "jsbuiltins", " ^= 0.1.0"
 pylib "errno", " ^= 0.1.0"
 pylib "pyosstat", " ^= 0.1.0"
 
@@ -39,19 +40,20 @@ proc testFiles(): seq[string] =
   result.sort()
 task t, "t": echo testFiles()
 
-task testJs, "Test Node.js backend":
+proc runJs(node, args: string, define = node) =
   for testFile in testFiles():
-    exec "nim js -r -d:nodejs " & quoteShell(testFile)
-  when defined(posix):
-    exec "sh tests/test_stdin_readline.sh node"
-
-task testDeno, "Test Deno backend":
-  for testFile in testFiles():
-    let name = testFile.splitFile.name
-    let output = getTempDir() / (name & ".deno.js")
-    exec "nim js -d:deno " & quoteShell("-o:" & output) & " " & quoteShell(testFile)
-    exec "deno run --allow-read --allow-write " &
+    let tup = testFile.splitFile
+    let
+      name = tup.name
+      dir = tup.dir
+    let output =  dir / (name & '.' & node & ".js")
+    exec "nim js --hints:off -d:"&define & ' ' & quoteShell("-o:" & output) & ' ' & quoteShell(testFile)
+    exec node & ' ' & args & ' ' &
       quoteShell(output)
   when defined(posix):
-    exec "sh tests/test_stdin_readline.sh deno"
+    exec "sh tests/test_stdin_readline.sh " & node
+task testJs, "Test Node.js backend":
+  runJs "node", "--localstorage-file=" & getTempDir() / "test-vsyncio.sqlite3", "nodejs"
+task testDeno, "Test Deno backend":
+  runJs "deno", "run --allow-read --allow-write"
 

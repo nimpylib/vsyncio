@@ -200,3 +200,9 @@ do:
   procCall(RawIOBase(f).close())
 do: discard
 
+# NOTE: imported (and exported) at the END so that `VirtFileIO`'s methods
+#   can attach to `FileIO`'s, which are defined above;
+#   otherwise Nim errors: invalid declaration order
+import ./rawio/virt
+export virt
+

@@ -3,6 +3,7 @@ import std/jsffi
 import pkg/jscompat/utils/[dispatch, deno]
 import pkg/pyerrors/oserr
 import pkg/errno/errnoUtils
+from ../private/conditions import Node, Deno, Pure, useVIO
 import ../../private/jsutils
 import ../[rawio, bufferedio]
 import ../private/helpers
@@ -11,27 +12,35 @@ include ./comm
 # NOTE: `catchJsErrAndRaise` and `catchJsErrAndSetErrno` used below
 # come from `pkg/pyerrors/oserr` (imported by pyio_open.nim)
 
-
-const jsPrivOpenFlags: array[FileMode, cstring] = [
-  cstring"r", cstring"w", cstring"w+", cstring"r+", cstring"a"
-]
-
 proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): bool =
   var raw: RawIOBase
-  if inDeno:
-    var denoFile: JsObject = jsNull
-    var failed = false
-    var errCode: cstring
-    catchJsErrAndSetErrno:
-      denoFile = denoOpenSync(cstring p, denoOpenOpts(mode))
-    if denoFile.isNull: return false
-    raw = newDenoFileIO(denoFile, p, mode)
+  when useVIO:
+    # no real filesystem: open on the configured storage backend
+    #   (ref ./rawio/virt for how to configure it)
+    let backend = getVSyncioBackend()
+    if backend.isNil: return false
+    try:
+      raw = newVirtFileIO(backend, p, mode)
+    except IOError:
+      return false
   else:
-    var fd: cint = -1
-    catchJsErrAndSetErrno:
-      fd = fsOpenSync(cstring p, jsPrivOpenFlags[mode])
-    if fd < 0: return false
-    raw = newFileIO(FileHandle fd, p, mode)
+    when not Node:
+      if inDeno:
+        var denoFile: JsObject = jsNull
+        catchJsErrAndSetErrno:
+          denoFile = denoOpenSync(cstring p, denoOpenOpts(mode))
+        if denoFile.isNull: return false
+        raw = newDenoFileIO(denoFile, p, mode)
+    when not Deno:
+      const jsPrivOpenFlags: array[FileMode, cstring] = [
+        cstring"r", "w", "w+", "r+", "a"
+      ]
+      if raw.isNil:
+        var fd: cint = -1
+        catchJsErrAndSetErrno:
+          fd = fsOpenSync(cstring p, jsPrivOpenFlags[mode])
+        if fd < 0: return false
+        raw = newFileIO(FileHandle fd, p, mode)
   if buffering == 0:
     f = raw
   else:
