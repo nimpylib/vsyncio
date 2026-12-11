@@ -35,6 +35,11 @@ macro ionotImplBase(def) =
   notImplBaseImpl parseExpr"[IOError]", def
 {.pragma: bIO, base, raises: [IOError].}
 
+method getFilePos*(f): int64 {.ionotImplBase.}
+method setFilePos*(f; pos: int64,
+    rel: FileSeekPos = fspSet) {.ionotImplBase.}
+method getFileSize*(f): int64 {.ionotImplBase.}
+
 {.hint[XCannotRaiseY]: off.}
 method initBufAsPy*(f; buf: int) {.base, raises: [IOError, ValueError, Warning].} =
   ## EXT.
@@ -43,6 +48,8 @@ method pushCharBack*(f; c: char) {.ionotImplBase.} ## \
 ## EXT. for impl for peekChar
 method isatty*(f): bool {.
   notImplBase: [].}  ## EXT. like isatty in std/terminal
+method truncate*(f; size = f.getFilePos()): int64 {.discardable,
+  notImplBase: [IOError, OSError].}  ## EXT.
 
 method getBlkSize*(f): Blksize {.notImplBase: [OSError].}  ## EXT. like CPython's `f(.raw)._blksize`
 method getFileHandle*(f): FileHandle {.notImplBase: [].}
@@ -151,9 +158,4 @@ method writeLine*(f; s: string)  {.bIO.} =
 method writeBuffer*(f; buffer: NPointer; len: Natural): int {.bIO.} =
   buffer.asDataViewIt:
     f.write newUint8Array(it.buffer, it.byteOffset, len.cint)
-
-method getFilePos*(f): int64 {.ionotImplBase.}
-method setFilePos*(f; pos: int64,
-    rel: FileSeekPos = fspSet) {.ionotImplBase.}
-method getFileSize*(f): int64 {.ionotImplBase.}
 

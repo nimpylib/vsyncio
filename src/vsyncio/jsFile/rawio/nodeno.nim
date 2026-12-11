@@ -3,9 +3,10 @@ import std/jsffi
 import pkg/jscompat/utils/catchJsErr
 import pkg/handy_sugars/assumes
 import ../private/[helpers, macros, conditions]
+import pkg/pyerrors/oserr
 denoOnly:
   import pkg/pyosstat/[stat, jsStat]
-  import pkg/pyerrors/[simperr, oserr]
+  import pkg/pyerrors/simperr
 import ./private/utils
 import ./fileio
 
@@ -30,6 +31,13 @@ denoOnly:
 denoOnly:
  method isatty*(f: DenoFileIO): bool =
   f.denoFile.isTerminal().to bool
+
+denoOnly:
+  method truncate*(f: DenoFileIO; size = f.getFilePos()): int64 =
+    # Deno.File.truncate[Sync]: no 2nd arg means to truncate the entire file contents
+    catchJsErrAndRaise block:
+      f.denoFile.truncateSync(size.cint).to void
+    size
 
 proc init(result: FileIO; fd: FileHandle, name: string, mode: FileMode,
     ) =

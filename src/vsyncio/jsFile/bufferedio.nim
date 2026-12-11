@@ -60,6 +60,9 @@ retRaw getFileHandle
 retRaw isatty
 retRaw getBlksize, [OSError]
 
+method truncate*(f; size = f.getFilePos()): int64 =
+  f.raw.truncate size
+
 proc discardRbuf(f) =
   f.hasPB = false
   if f.rbufValid:

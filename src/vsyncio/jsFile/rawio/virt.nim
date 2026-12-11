@@ -199,6 +199,11 @@ method isatty*(f): bool {.raises: [].} =
   ## storage files are never terminal devices
   false
 
+method truncate*(f; size = f.getFilePos()): int64 =
+  let s = f.getContent()
+  f.setContent(jsStrSlice(s, 0, size.cint))
+  size
+
 var configuredBackend = default Backend
 
 proc removeFileViaBackend(path: cstring) {.noconv, raises: [OSError].} =

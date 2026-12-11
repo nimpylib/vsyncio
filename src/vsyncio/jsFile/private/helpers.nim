@@ -14,6 +14,8 @@ proc fsWriteSync*(fd: cint, buf: JsObject, offset: cint, len: cint, pos: cint | 
   importjs: fs"writeSync".}
 proc fsFstatSync*(fd: cint): JsObject {.importjs: fs"fstatSync".}
 proc fsFsyncSync*(fd: cint) {.importjs: fs"fsyncSync".}
+proc fsFtruncateSync*(file: cint; len: cint){.importjs: fs"ftruncateSync".}
+proc fsTruncateSync*(file: cstring; len: cint){.importjs: fs"truncateSync".}
 
 proc denoOpenSync*(path: cstring, opts: JsObject): JsObject {.
   importjs: "Deno.openSync(#, #)".}

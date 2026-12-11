@@ -3,7 +3,7 @@ import std/jsffi
 import pkg/pyosstat/stat
 import pkg/pyerrors/simperr
 import ../../private/[jsutils, consts, blksize]
-import ../../extra/isatty
+import ../../extra/[isatty, truncate]
 import ./base
 export base, DEFAULT_BUFFER_SIZE
 
@@ -36,6 +36,10 @@ method getBlkSize*(f): Blksize {.raises: [OSError].} =
     except AttributeError: discard
 
 method isatty*(f): bool = isatty(f.fd.cint)
+
+method truncate*(f; size = f.getFilePos()): int64 =
+  ftruncate(f.fd.cint, size.cint)
+  size
 
 method setFilePos*(f; pos: int64,
     rel: FileSeekPos = fspSet) {.raises: [IOError].} =
