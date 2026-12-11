@@ -1,6 +1,6 @@
 
-import vsyncio/extra/removeFile
-export removeFile
+import vsyncio/extra/removeFileLib
+export removeFileLib
 
 import vsyncio as nio
 const filename* =
