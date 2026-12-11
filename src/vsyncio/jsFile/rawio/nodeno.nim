@@ -10,8 +10,6 @@ denoOnly:
 import ./private/utils
 import ./fileio
 
-shallowFileHandle
-
 nodenoOrPure:
   type NodeFileIO = ref object of FileIO
 do:

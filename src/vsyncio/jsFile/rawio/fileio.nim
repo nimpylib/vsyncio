@@ -7,12 +7,6 @@ import ../../extra/[isatty, truncate]
 import ./base
 export base, DEFAULT_BUFFER_SIZE
 
-type FileHandleT = iobase.FileHandle
-template shallowFileHandle* {.dirty.} =
-  bind FileHandleT
-  type FileHandle = FileHandleT  # shadow system's syncio.FileHandle
-shallowFileHandle
-
 type
   FileIO* = ref object of RawIOBase
     name*: string

@@ -6,5 +6,5 @@
 
 import ./rawio/[base, fileio, nodeno, virt]
 export base, nodeno, virt
-export fileio except shallowFileHandle, filePos, posIsSet
+export fileio except filePos, posIsSet
 

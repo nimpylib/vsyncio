@@ -8,7 +8,6 @@ when useVIO:
   from ./rawio import newVirtFileIO
 else:
   from ./rawio import newNodenoFileIO
-type FileHandle = stdio.FileHandle  # shadow system's syncio.FileHandle
 type File = iobase.File  # shadow system's syncio.File
 
 when useVIO:

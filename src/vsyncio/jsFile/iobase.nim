@@ -9,9 +9,10 @@ import pkg/jscompat/utils/[
 import ./private/macros
 import ../private/[jsbuf, blksize]
 import ../private/warnings/warncls
+from std/syncio import FileHandle
+export FileHandle
 
 type
-  FileHandle* = distinct cint
   IOBase* = ref object of RootObj
     closed: bool
 type

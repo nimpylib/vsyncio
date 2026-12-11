@@ -31,8 +31,6 @@ import ../private/macros
 import ../iobase
 import ./fileio
 
-shallowFileHandle  # shadow system's syncio.FileHandle
-
 {.pragma: Pra, raises: [].}
 type
   Backend{.pure.} = ref object
