@@ -7,15 +7,7 @@
 ## and are written out to `raw` once they fill it up, 
 ## or on `flush`/`setFilePos`/`close`.
 
-import std/jsffi
-
-import pkg/jscompat/utils/[
-  jsdataview, jstypedarrays,
-]
-
-
-import ./private/macros
-import ../private/[jsbuf, consts, getPrefBufSize]
+import ../private/[consts, getPrefBufSize]
 import ./iobase
 import ./rawio
 
@@ -29,13 +21,13 @@ type
     bufLen = DEFAULT_BUFFER_SIZE.cint
     basePos: int64  # pos when read-buffer is inactive
     # read-buffer, used for getFilePos consistency
-    rbuf: TypedArray[uint8, ArrayBuffer]
+    rbuf: NPointer
     rbufValid: bool
     rbufLen: cint  ## bytes read currently
     rbufPos: cint
     rbufStart: int64
     # write-buffer, holding pending write data until filled or flushed
-    wbuf: TypedArray[uint8, ArrayBuffer]
+    wbuf: NPointer
     wbufLen: cint  ## bytes pending in `wbuf`
     # 1-char pushback, used by `pyio_open.peekChar`
     hasPB: bool
@@ -78,7 +70,7 @@ proc flushWbuf(f) {.raises: [IOError].} =
   if f.wbufLen <= 0: return
   var written = 0
   while written < f.wbufLen:
-    let w = f.raw.write(f.wbuf, written, f.wbufLen - written)
+    let w = f.raw.writeBuffer(f.wbuf.withOffset(written), f.wbufLen - written)
     if w <= 0: break
     inc written, w
   f.basePos += int64(written)
@@ -86,9 +78,9 @@ proc flushWbuf(f) {.raises: [IOError].} =
 
 proc fillRbufImpl(f): bool {.raises: [IOError].} =
   if not f.rbufValid:
-    f.rbuf = newUint8Array(f.bufLen)
+    f.rbuf = alloc(f.bufLen)
     f.rbufValid = true
-  let n = f.raw.read(f.rbuf)
+  let n = f.raw.readBuffer(f.rbuf, f.bufLen)
   if n <= 0: return false
   f.rbufStart = f.basePos
   f.rbufLen = n
@@ -108,14 +100,13 @@ method readChar*(f): char {.bIO.} =
   if not f.rbufValid or f.rbufPos >= f.rbufLen:
     if not f.fillRbuf():
       raise newException(EOFError, "readChar got EOF")
-  result = chr f.rbuf[f.rbufPos]
+  result = cast[char](f.rbuf.getUint8 f.rbufPos)
   inc f.rbufPos
 
-method read*(f; buffer: TypedArray[uint8, auto]): int {.bIO, expBufInArr.} =
-  let len = buffer.len
+method readBuffer*(f; buffer: NPointer, len: Natural): int {.bIO.} =
   try:
     while result < len:
-      buffer[result] = cast[uint8](f.readChar())
+      buffer.setUint8 result, cast[uint8](f.readChar())
       inc result
   except EOFError:
     discard
@@ -134,10 +125,8 @@ method readChars*(f; dst: var openArray[char]): int =
       break
     inc result
 
-method write*(f; buf: TypedArray[uint8, auto]): int {.bIO, expBufInArr.} =
-  let
-    offset = 0
-    len = buf.len
+method writeBuffer*(f; buf: NPointer, len: Natural): int {.bIO.} =
+  const offset = 0
   if len == 0: return
   f.discardRbuf()
   var noffset = offset
@@ -147,16 +136,16 @@ method write*(f; buf: TypedArray[uint8, auto]): int {.bIO, expBufInArr.} =
       if f.wbufLen == 0 and remain >= f.bufLen:
         # bypass the buffer for data capable to fill it wholly,
         #   like CPython's BufferedWriter does
-        let w = f.raw.write(buf, noffset, remain)
+        let w = f.raw.writeBuffer(buf.withOffset(noffset), remain)
         if w <= 0: break writeBlock
         inc result, w
         inc noffset, w
         f.basePos += int64(w)
       else:
         if f.wbuf.isNil:
-          f.wbuf = newUint8Array(f.bufLen)
+          f.wbuf = alloc(f.bufLen)
         let chunk = min(remain, f.bufLen - f.wbufLen)
-        f.wbuf.set(buf.subarray(noffset, noffset + chunk), f.wbufLen)
+        copyMem(f.wbuf.withOffset(f.wbufLen), buf.withOffset(noffset), chunk)
         inc result, chunk
         inc noffset, chunk
         inc f.wbufLen, chunk
@@ -166,8 +155,8 @@ method write*(f; buf: TypedArray[uint8, auto]): int {.bIO, expBufInArr.} =
 method write*(f; c: char) {.bIO.} =
   f.discardRbuf()
   if f.wbuf.isNil:
-    f.wbuf = newUint8Array(f.bufLen)
-  f.wbuf[f.wbufLen] = cast[uint8](c)
+    f.wbuf = alloc(f.bufLen)
+  f.wbuf.setUint8 f.wbufLen, cast[uint8](c)
   inc f.wbufLen
   if f.wbufLen == f.bufLen:
     f.flushWbuf()

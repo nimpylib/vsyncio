@@ -23,7 +23,7 @@ template pylib(x, ver) =
 
 pylib "handy_sugars", " ^= 0.1.0"
 pylib "pyerrors", " ^= 0.1.0"
-pylib "jscompat", " ^= 0.1.11"
+pylib "jscompat", " ^= 0.1.12"
 pylib "jsbuiltins", " ^= 0.1.0"
 pylib "errno", " ^= 0.1.0"
 pylib "pyosstat", " ^= 0.1.0"

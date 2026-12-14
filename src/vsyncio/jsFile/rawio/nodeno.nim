@@ -1,12 +1,14 @@
 
 import std/jsffi
 import pkg/jscompat/utils/catchJsErr
-import pkg/handy_sugars/assumes
-import ../private/[helpers, macros, conditions]
-import pkg/pyerrors/oserr
+import pkg/jsbuiltins/[
+  jsdataview,
+]
+import ../private/[helpers, conditions]
 denoOnly:
+  import pkg/handy_sugars/assumes
   import pkg/pyosstat/[stat, jsStat]
-  import pkg/pyerrors/simperr
+  import pkg/pyerrors/[oserr, simperr]
 import ./private/utils
 import ./fileio
 
@@ -20,7 +22,8 @@ do: discard
 denoOnly:
  method getBlkSize*(f: DenoFileIO): auto {.raises: [OSError].} =
   var st: Stat
-  catchJsErrAndRaise: st = f.denoFile.statSync().to Stat
+  catchJsErrAndRaise block:
+    st = f.denoFile.statSync().to Stat
   try:
     result = st.st_blksize
   except AttributeError:
@@ -94,8 +97,6 @@ template ioDoRes(body) =
   f.filePos.inc result
 
 {.pragma: noOp.}
-template genReadWriteTypedArrayX(T: typedesc; read, body) {.dirty.} =
-  genReadWriteTypedArrayX T, read, noOp, body
 
 nodenoOrPure:
  proc posParam(f: NodeFileIO; bigInt: static[bool] = true): JsObject =
@@ -108,22 +109,22 @@ nodenoOrPure:
 do: discard
 do: discard
 
-nodenoOrPure:
- NodeFileIO.genReadWriteTypedArrayX read:
-  ioDoRes fsReadSync(f.fd.cint, buf, offset, len, f.posParam)
-do:
- DenoFileIO.genReadWriteTypedArrayX read:
-  ioDoRes denoReadSync(f.denoFile, buf.subarray(offset, offset+len))
-do: discard
+template genBufX(T; readBuffer; doBody) {.dirty.} =
+  method readBuffer*(f: T, buffer: NPointer, len: Natural): int =
+    buffer.asDataViewIt:
+      let buf = newUint8Array(it.buffer, it.byteOffset, len.cint)
+      const offset = 0
+      ioDoRes doBody
+template genBufR(T; doBody) = genBufX T, readBuffer, doBody
+template genBufW(T; doBody) = genBufX T, writeBuffer, doBody
 
 nodenoOrPure:
- NodeFileIO.genReadWriteTypedArrayX write:
-  ioDoRes fsWriteSync(f.fd.cint, buf, offset, len, f.posParam(false))
+  genBufR NodeFileIO,  fsReadSync(f.fd.cint, buf, offset, len, f.posParam)
+  genBufW NodeFileIO, fsWriteSync(f.fd.cint, buf, offset, len, f.posParam(false))
 do:
- DenoFileIO.genReadWriteTypedArrayX write:
-  ioDoRes denoWriteSync(f.denoFile, buf.subarray(offset, offset+len))
+  genBufR DenoFileIO,  denoReadSync(f.denoFile, buf.subarray(offset, offset+len))
+  genBufW DenoFileIO, denoWriteSync(f.denoFile, buf.subarray(offset, offset+len))
 do: discard
-
 
 nodenoOrPure:
  method getFileSize*(f: NodeFileIO): int64 =

@@ -1,13 +1,11 @@
 
 ## Root of the file IO hierarchy, mirroring Python's `io.IOBase`.
+import std/strformat
 import std/macros
 import pkg/handy_sugars/assumes
 import pkg/jscompat/npointer
-import pkg/jscompat/utils/[
-  jstypedarrays, jsdataview, jsencodings,
-]
-import ./private/macros
-import ../private/[jsbuf, blksize]
+export npointer
+import ../private/blksize
 import ../private/warnings/warncls
 from std/syncio import FileHandle
 export FileHandle
@@ -22,13 +20,14 @@ var stdin*, stdout*, stderr*: File  ## NOTE: init in ./stdios
 
 using f: IOBase
 proc closed*(f): bool = f.closed
+template notImpl = unreachable
 proc notImplBaseImpl(exceptions, def: NimNode): NimNode =
   def.addPragma ident"base"
   def.addPragma nnkExprColonExpr.newTree(
     ident"raises",
     exceptions
   )
-  def.body = bindSym"unreachable"
+  def.body = bindSym"notImpl"
   result = def
 macro notImplBase(exceptions; def) =
   notImplBaseImpl exceptions, def
@@ -66,19 +65,9 @@ method flushFile*(f) {.base, raises: [].} =
   try: f.flush()
   except IOError: discard
 
-const PtrCompat = declared(copyMem)
+const PtrCompat = NPointer is pointer
 
-method read*(f; dst: TypedArray[uint8, auto]): int {.ionotImplBase, expBufInArr.}
-method write*(f; dst: TypedArray[uint8, auto]): int {.ionotImplBase, expBufInArr.}
-
-template genReadWriteTypedArray*(read, dst, body) {.dirty.} =
-  bind expBufInArr
-  method read*(f; dst: TypedArray[uint8, auto]): int {.raises: [IOError], expBufInArr.} = body
-
-method readBuffer*(f; buffer: NPointer; len: Natural): int {.bIO.} =
-  buffer.asDataViewIt:
-    let arr = newUint8Array(it.buffer, it.byteOffset, len.cint)
-    result = f.read(arr)
+method readBuffer*(f; buffer: NPointer; len: Natural): int {.ionotImplBase.}
 
 template implReads(pExpr){.dirty.} =
   let len = dst.len
@@ -88,8 +77,8 @@ template implReads(pExpr){.dirty.} =
     let p = alloc(len)
     defer: dealloc p
   result = f.readBuffer(p, len)
-  if result > 0:
-    when not PtrCompat:
+  when not PtrCompat:
+    if result > 0:
       for i in 0..<result:
         dst[i] = pExpr
 
@@ -121,14 +110,12 @@ method endOfFile*(f): bool {.base, raises: [].} =
 
 method readAll*(f): string {.bIO.} =
   const BUF = 8 * 1024
-  var buf = newUint8Array(BUF)
+  var buf = alloc(BUF)
+  defer: dealloc buf
   while true:
-    let n = f.read(buf)
+    let n = f.readBuffer(buf, BUF)
     if n <= 0: break
-    let oldLen = result.len
-    result.setLen oldLen + n
-    for i in 0..<n:
-      result[oldLen + i] = cast[char](buf[i])
+    result.add buf, n
 
 method readLine*(f): string {.bIO.} =
   try:
@@ -144,19 +131,37 @@ method readLine*(f): string {.bIO.} =
       raise e
     return
 
+method writeBuffer*(f; buffer: NPointer, len: Natural): int {.ionotImplBase.}
+proc writeBufferChk(f; buffer: NPointer, len: Natural) =
+  let n = f.writeBuffer(buffer, len)
+  if n < len:
+    let nLen = len-n
+    let nn = f.writeBuffer(buffer.withOffset(n), nLen)
+    if nn != nLen:
+      raise newException(IOError,
+        fmt"expect to write {len} bytes but" & (
+          if (n>=0 and nn>=0): fmt"only {n+nn} is written"
+          else: fmt"two trials returned {n} and {nn}"
+        )
+      )
+
+
 method write*(f; c: char) {.bIO.} =
-  discard f.write newUint8Array([cast[uint8](c)])
+  let p = alloc(1)
+  defer: dealloc p
+  p.setUint8 0, cast[uint8](c)
+  f.writeBufferChk(p, 1)
+
 method write*(f; s: string) {.bIO.} =
-  discard f.write(toUint8Array(s))
+  let (p, L) = s.getROPtr
+  f.writeBufferChk(p, L)
+
 method write*(f; s: cstring) {.bIO.} =
   ## uses utf-8 encoding by default
-  discard f.write(newTextEncoder().encode(s))
+  let (p, L) = s.getROPtr
+  f.writeBufferChk(p, L)
 
 method writeLine*(f; s: string)  {.bIO.} =
   f.write(s)
   f.write("\p")
-
-method writeBuffer*(f; buffer: NPointer; len: Natural): int {.bIO.} =
-  buffer.asDataViewIt:
-    f.write newUint8Array(it.buffer, it.byteOffset, len.cint)
 

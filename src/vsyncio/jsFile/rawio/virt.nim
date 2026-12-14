@@ -27,7 +27,7 @@ import pkg/jscompat/utils/[jstypedarrays, jsarraybuffer]
 
 import ../../private/[jsutils, consts]
 import ../../extra/removeFileLib
-import ../private/macros
+
 import ../iobase
 import ./fileio
 
@@ -147,8 +147,8 @@ proc setContent(f; content: cstring) {.raises: [IOError].} =
   jsTryAsError IOError:
     f.backend.setItem(cstring f.name, content)
 
-method read*(f; buf: TypedArray[uint8, auto]; offset, len: int): int {.
-    raises: [IOError], expBufInArr.} =
+method readBuffer*(f; buf: NPointer, len: Natural): int {.
+    raises: [IOError].} =
   ## Reads up to `len` bytes stored at `getFilePos` into `buf[offset..]`,
   ## returning a short count at EOF.
   checkOpen f
@@ -160,12 +160,14 @@ method read*(f; buf: TypedArray[uint8, auto]; offset, len: int): int {.
   let pos = int f.filePos
   if pos >= content.len: return 0
   let n = min(len, content.len - pos)
-  buf.setStrSlice(content, pos, pos + n, offset)
+  const offset = 0
+  buf.asDataViewIt:
+    uint8ArrayView(it, len).setStrSlice(content, pos, pos + n, offset)
   f.filePos.inc n
   result = n
 
-method write*(f; buf: TypedArray[uint8, auto]; offset, len: int): int {.
-    raises: [IOError], expBufInArr.} =
+method writeBuffer*(f; buf: NPointer, len: Natural): int {.
+    raises: [IOError].} =
   ## Splices the `len` bytes of `buf[offset..]` into the stored string
   ## at `getFilePos` (always at the end for `fmAppend`), extending the
   ## file as needed.
@@ -182,7 +184,9 @@ method write*(f; buf: TypedArray[uint8, auto]; offset, len: int): int {.
   if pos > content.len:
     # seek beyond end, then write: the gap is NUL-filled
     content = content & nulStr(pos - content.len)
-  let data = buf.taToJsStr(offset, offset + len)
+  var data: cstring
+  buf.asDataViewIt:
+    data = uint8ArrayView(it, len).taToJsStr(0, len)
   f.setContent(jsStrSlice(content, 0, pos) & data &
     jsStrSlice(content, pos, content.len))
   f.filePos.inc len

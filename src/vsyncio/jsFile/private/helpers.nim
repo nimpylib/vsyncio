@@ -2,6 +2,7 @@
 import std/jsffi
 
 import pkg/jscompat/utils/dispatch
+import pkg/jsbuiltins/jstypedarrays
 
 proc jsFstatSize*(o: JsObject): cint {.importjs: "#.size".}
 
@@ -20,8 +21,8 @@ proc fsTruncateSync*(file: cstring; len: cint){.importjs: fs"truncateSync".}
 proc denoOpenSync*(path: cstring, opts: JsObject): JsObject {.
   importjs: "Deno.openSync(#, #)".}
 proc denoClose*(f: JsObject) {.importjs: "#.close()".}
-proc denoReadSync*(f, buf: JsObject): cint {.importjs: "(#.readSync(#) ?? 0)".}
-proc denoWriteSync*(f, buf: JsObject): cint {.importjs: "#.writeSync(#)".}
+proc denoReadSync*(f: JsObject, buf: TypedArray[uint8, auto]): cint {.importjs: "(#.readSync(#) ?? 0)".}
+proc denoWriteSync*(f: JsObject, buf: TypedArray[uint8, auto]): cint {.importjs: "(#.writeSync(#) ?? 0)".}
 proc denoSeekSync*(f: JsObject, pos: cint|int64, whence: cint): cint {.
   importjs: "#.seekSync(#, #)".}
 proc denoSync*(f: JsObject) {.importjs: "#.syncSync()".}

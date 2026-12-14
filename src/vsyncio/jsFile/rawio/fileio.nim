@@ -1,8 +1,7 @@
 
-import std/jsffi
 import pkg/pyosstat/stat
 import pkg/pyerrors/simperr
-import ../../private/[jsutils, consts, blksize]
+import ../../private/[consts, blksize]
 import ../../extra/[isatty, truncate]
 import ./base
 export base, DEFAULT_BUFFER_SIZE
