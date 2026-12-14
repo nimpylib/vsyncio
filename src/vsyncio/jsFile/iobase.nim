@@ -36,12 +36,12 @@ macro ionotImplBase(def) =
   notImplBaseImpl parseExpr"[IOError]", def
 {.pragma: bIO, base, raises: [IOError].}
 
+{.hint[XCannotRaiseY]: off.}
 method getFilePos*(f): int64 {.ionotImplBase.}
 method setFilePos*(f; pos: int64,
     rel: FileSeekPos = fspSet) {.ionotImplBase.}
 method getFileSize*(f): int64 {.ionotImplBase.}
 
-{.hint[XCannotRaiseY]: off.}
 method initBufAsPy*(f; buf: int) {.base, raises: [IOError, ValueError, Warning].} =
   ## EXT.
   unreachable

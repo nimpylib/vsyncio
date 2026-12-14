@@ -1,4 +1,4 @@
-## Test for `VirtFileIO` (raw IO over a configured JS object) and the
+## Test for `VirtFileIO` (raw IO over a configured JS/native object) and the
 ## builtin `localStorage`/`sessionStorage` backends.
 ##
 ## Run:
@@ -6,24 +6,20 @@
 ## - Deno: see nimble task `testDeno`
 ## - `nim js -r -d:jspure tests/jstest_storage.nim` (routes `open` to storage)
 import std/unittest
-import std/jsffi
+const Js = defined(js)
+when Js:
+  import std/jsffi
+else:
+  {.define: vio.}
 
 import vsyncio as nio
+import vsyncio/extraMeth/m_flush
 import vsyncio/jsFile/bufferedio
 
-# a simulated backend: any JS object with getItem/setItem/removeItem
-proc newSimBackend(): JsObject = {.emit: """
-  const st = new Map();
-  return {
-    getItem: (k) => st.get(k) ?? null,
-    setItem: (k, v) => st.set(k, v),
-    removeItem: (k) => st.delete(k),
-    hasItem: (k) => st.has(k)
-  };
-""".}
-proc newBrokenBackend(): JsObject {.importjs: "({getItem: () => null})".}
+when Js:
+  proc newBrokenBackend(): JsObject {.importjs: "({getItem: () => null})".}
 
-let sim = newSimBackend()
+let sim = newInMemoryBackend()
 
 suite "storage backend":
   test "write, then reopen for read":
@@ -114,10 +110,11 @@ suite "storage backend":
 
   test "constructor validation of the configured object":
     expect IOError:
-      discard nio.newVirtFileIO(jsNull, "x")
-    let broken = newBrokenBackend()
-    expect IOError:
-      discard nio.newVirtFileIO(broken, "x")
+      discard nio.newVirtFileIO(nil, "x")
+    when Js:
+      let broken = newBrokenBackend()
+      expect IOError:
+        discard nio.newVirtFileIO(broken, "x")
 
   test "opening a missing entry raises, like std/syncio":
     expect IOError:
@@ -148,35 +145,40 @@ suite "storage backend":
     g.close()
 
   test "localStorage, when available at runtime":
-    let ls = nio.getLocalStorage()
-    if ls.isNull:
-      skip()
+    when not Js: skip()
     else:
-      var f = nio.newLocalStorageFileIO("vsyncio-test", fmWrite)
-      f.write "ls content"
-      f.close()
-      var g = nio.newLocalStorageFileIO("vsyncio-test", fmRead)
-      check g.readAll() == "ls content"
-      g.close()
-      ls.removeItem "vsyncio-test"
+      let ls = nio.getLocalStorage()
+      if ls.isNull:
+        skip()
+      else:
+        var f = nio.newLocalStorageFileIO("vsyncio-test", fmWrite)
+        f.write "ls content"
+        f.close()
+        var g = nio.newLocalStorageFileIO("vsyncio-test", fmRead)
+        check g.readAll() == "ls content"
+        g.close()
+        ls.removeItem "vsyncio-test"
 
   test "sessionStorage, when available at runtime":
-    let ss = nio.getSessionStorage()
-    if ss.isNull:
-      skip()
+    when not Js: skip()
     else:
-      var f = nio.newSessionStorageFileIO("vsyncio-test", fmWrite)
-      f.write "ss content"
-      f.close()
-      var g = nio.newSessionStorageFileIO("vsyncio-test", fmRead)
-      check g.readAll() == "ss content"
-      g.close()
-      ss.removeItem "vsyncio-test"
+      let ss = nio.getSessionStorage()
+      if ss.isNull:
+        skip()
+      else:
+        var f = nio.newSessionStorageFileIO("vsyncio-test", fmWrite)
+        f.write "ss content"
+        f.close()
+        var g = nio.newSessionStorageFileIO("vsyncio-test", fmRead)
+        check g.readAll() == "ss content"
+        g.close()
+        ss.removeItem "vsyncio-test"
 
 when defined(jspure) or defined(jsAlert) or defined(karax):
   suite "`open` routes to the configured backend on pure-JS targets":
     test "roundtrip via open":
-      nio.setVSyncioBackend newSimBackend()
+      nio.setVSyncioBackend newInMemoryBackend()
+      defer: nio.setVSyncioBackend nil
       var f = nio.open("viaOpen", fmWrite)
       f.write "via open"
       f.close()

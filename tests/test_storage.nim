@@ -1,3 +1,2 @@
-when defined(js):
-  include ./jstest_storage
+include ./jstest_storage
 

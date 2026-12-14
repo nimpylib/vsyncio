@@ -10,7 +10,8 @@ template writeF(f) {.dirty.} =
   writeFileAs f, "test"
 suite "flush stdio":
   test "stdout":
-    nio.stdout.flush()
+    if nio.stdout.isNil: skip()
+    else: nio.stdout.flush()
 suite "flush":
   test "normal":
     defer: removeFile(filename)

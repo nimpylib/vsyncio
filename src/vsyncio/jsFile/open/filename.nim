@@ -1,18 +1,16 @@
 
-import std/jsffi
-import pkg/jscompat/utils/dispatch
-import pkg/pyerrors/oserr
-import pkg/errno/errnoUtils
-from ../private/conditions import Node, Deno, Pure, useVIO
-when not useVIO and not Node:
-  import pkg/jsbuiltins/denoDetect
-import ../../private/jsutils
+import ../../private/conditions
+const Js = defined(js)
+when Js:
+  from ../private/conditions import Node, Deno, Pure, nodenoExpr
+  when not useVIO:
+    when not Node:
+      import std/jsffi
+    import pkg/pyerrors/oserr
+    import ../../private/jsutils
+    import ../private/helpers
 import ../[rawio, bufferedio]
-import ../private/helpers
 include ./comm
-
-# NOTE: `catchJsErrAndRaise` and `catchJsErrAndSetErrno` used below
-# come from `pkg/pyerrors/oserr` (imported by pyio_open.nim)
 
 proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): bool =
   var raw: RawIOBase
@@ -25,15 +23,8 @@ proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): boo
       raw = newVirtFileIO(backend, p, mode)
     except IOError:
       return false
-  else:
-    when not Node:
-      if inDeno:
-        var denoFile: JsObject = jsNull
-        catchJsErrAndSetErrno:
-          denoFile = denoOpenSync(cstring p, denoOpenOpts(mode))
-        if denoFile.isNull: return false
-        raw = newDenoFileIO(denoFile, p, mode)
-    when not Deno:
+  elif Js:
+    nodenoExpr:
       const jsPrivOpenFlags: array[FileMode, cstring] = [
         cstring"r", "w", "w+", "r+", "a"
       ]
@@ -43,6 +34,14 @@ proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): boo
           fd = fsOpenSync(cstring p, jsPrivOpenFlags[mode])
         if fd < 0: return false
         raw = newNodenoFileIO(FileHandle fd, p, mode)
+
+    do:
+      var denoFile: JsObject = jsNull
+      catchJsErrAndSetErrno block:
+        denoFile = denoOpenSync(cstring p, denoOpenOpts(mode))
+      if denoFile.isNull: return false
+      raw = newDenoFileIO(denoFile, p, mode)
+  else: {.error: "unreachable".}
   if buffering == 0:
     f = raw
   else:

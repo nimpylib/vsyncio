@@ -1,5 +1,6 @@
 
-when defined(js):
+import ./vsyncio/private/conditions
+when defined(js) or useVIO:
   import ./vsyncio/jsFile as fileobj_js
   export fileobj_js except getBlkSize,
          initBufAsPy, pushCharBack, flush, endOfFileMayErr,

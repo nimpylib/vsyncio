@@ -10,5 +10,5 @@ using f: RawIOBase
 method initBufAsPy*(f; buf: int) =
   raise newException(ValueError, "cannot setbuf for raw IO")
 method pushCharBack*(f; c: char) =
-  raise newException(IOError, "cannot ungetc for raw IO on JS backend")
+  raise newException(IOError, "cannot ungetc for raw IO")
 

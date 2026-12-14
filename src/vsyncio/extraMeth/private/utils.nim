@@ -1,6 +1,8 @@
 
+import ../../private/conditions
 template genImpl(imported; name; nameDef) {.dirty.} =
-  when defined(js):
+  bind useVIO
+  when defined(js) or useVIO:
     import imported as nio
     export name
   else:

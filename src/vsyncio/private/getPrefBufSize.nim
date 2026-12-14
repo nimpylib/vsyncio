@@ -1,6 +1,7 @@
 
 import ./[consts, warnings]
-when defined(js):
+import ./conditions
+when defined(js) or useVIO:
   import ../jsFile/iobase
   type File = IOBase
 else:

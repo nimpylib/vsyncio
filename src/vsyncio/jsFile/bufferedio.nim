@@ -18,17 +18,17 @@ export iobase
 type
   BufferedIOBase* = ref object of IOBase
     raw*: RawIOBase
-    bufLen = DEFAULT_BUFFER_SIZE.cint
+    bufLen = DEFAULT_BUFFER_SIZE
     basePos: int64  # pos when read-buffer is inactive
     # read-buffer, used for getFilePos consistency
     rbuf: NPointer
     rbufValid: bool
-    rbufLen: cint  ## bytes read currently
-    rbufPos: cint
+    rbufLen: int  ## bytes read currently
+    rbufPos: int
     rbufStart: int64
     # write-buffer, holding pending write data until filled or flushed
     wbuf: NPointer
-    wbufLen: cint  ## bytes pending in `wbuf`
+    wbufLen: int  ## bytes pending in `wbuf`
     # 1-char pushback, used by `pyio_open.peekChar`
     hasPB: bool
     pb: char
