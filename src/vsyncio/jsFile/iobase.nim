@@ -5,6 +5,7 @@ import std/macros
 import pkg/handy_sugars/assumes
 import pkg/jscompat/npointer
 export npointer
+import pkg/errno
 import ../private/blksize
 import ../private/warnings/warncls
 from std/syncio import FileHandle
@@ -132,34 +133,46 @@ method readLine*(f): string {.bIO.} =
     return
 
 method writeBuffer*(f; buffer: NPointer, len: Natural): int {.ionotImplBase.}
-proc writeBufferChk(f; buffer: NPointer, len: Natural) =
-  let n = f.writeBuffer(buffer, len)
-  if n < len:
-    let nLen = len-n
-    let nn = f.writeBuffer(buffer.withOffset(n), nLen)
-    if nn != nLen:
+proc writeBufferEnsure(f; buffer: NPointer, len: Natural) =
+  ## Write all `len` bytes, mirroring CPython's write-all loop: a short count
+  ## (see the cause table in `rawio/nodeno.nim`) is retried for the remaining
+  ## bytes, and `EINTR` restarts the same slice.  Like a blocking `write`, a
+  ## write that makes no forward progress (`EAGAIN`, or a stray `0`) raises
+  ## instead of spinning forever.
+  var written = 0
+  while written < len:
+    setErrno0()  # only inspect the errno of this very attempt
+    let n = f.writeBuffer(buffer.withOffset(written), len - written)
+    if n > 0:
+      inc written, n
+      continue
+    let err = getErrno()
+    if err == EINTR:
+      continue  # interrupted before any byte moved; retry the same slice
+    if err == EAGAIN or err == EWOULDBLOCK:
       raise newException(IOError,
-        fmt"expect to write {len} bytes but" & (
-          if (n>=0 and nn>=0): fmt"only {n+nn} is written"
-          else: fmt"two trials returned {n} and {nn}"
-        )
-      )
+        fmt"writeBuffer: would block at byte {written}/{len} (EAGAIN)")
+    if n == 0:
+      raise newException(IOError,
+        fmt"writeBuffer: no progress at byte {written}/{len} (errno {err})")
+    raise newException(IOError,
+      fmt"writeBuffer: write failed at byte {written}/{len} (ret {n}, errno {err})")
 
 
 method write*(f; c: char) {.bIO.} =
   let p = alloc(1)
   defer: dealloc p
   p.setUint8 0, cast[uint8](c)
-  f.writeBufferChk(p, 1)
+  f.writeBufferEnsure(p, 1)
 
 method write*(f; s: string) {.bIO.} =
   let (p, L) = s.getROPtr
-  f.writeBufferChk(p, L)
+  f.writeBufferEnsure(p, L)
 
 method write*(f; s: cstring) {.bIO.} =
   ## uses utf-8 encoding by default
   let (p, L) = s.getROPtr
-  f.writeBufferChk(p, L)
+  f.writeBufferEnsure(p, L)
 
 method writeLine*(f; s: string)  {.bIO.} =
   f.write(s)
