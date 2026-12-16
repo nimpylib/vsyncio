@@ -8,7 +8,7 @@
 ## (and optional `hasItem(key)`),
 ## so for js, the builtin `localStorage`/`sessionStorage` can be passed as-is
 ## (see `newLocalStorageFileIO`_ / `newSessionStorageFileIO`_), and any
-## custom object with those functions (e.g. a `newInMemoryBackend`_)
+## custom object with those functions (e.g. a `newInMemVIOBackend`_)
 ##
 ## NOTE: IndexedDB-backed adapter cannot be used as they're async
 ##
@@ -23,37 +23,139 @@ when Js:
   import std/jsffi
   import pkg/jscompat/utils/[jstypedarrays, jsarraybuffer]
   import pkg/jscompat/utils/catchJsErr
+import std/macros
 import std/tables
 
+import pkg/handy_sugars/objFields
 import pkg/handy_sugars/assumes
 import pkg/pyerrors/oserr
 import pkg/errno
 
-import ../../private/[consts, conditions]
+import ../../private/[consts, conditions, blksize]
 import ../../extra/removeFileLib
 
 import ../iobase
 import ./fileio
 
-{.pragma: Pra, raises: [].}
 when Js:
-  type ItemResult* = cstring
+  type VIOItemResult* = cstring
+  {.pragma: BackendCbConv.}
 else:
-  type ItemResult* = string
-type
-  Backend{.pure, inheritable.} = ref object
-    getItem*: proc(key: cstring): ItemResult {.Pra.}
-    setItem*: proc(key: cstring, value: ItemResult) {.Pra.}
-    removeItem*: proc(key: cstring) {.Pra.}
-    hasItemImpl{.exportc: "hasItem".}: proc(key: cstring): bool {.Pra.}  ## nilable on Js
+  type VIOItemResult* = string
+  {.pragma: BackendCbConv, noconv.}
+{.pragma: Pra, raises: [], BackendCbConv.}
 
-  MemBackend = ref object of Backend
-    mem: Table[cstring, ItemResult]
+when not Js:
+  var Self{.compileTime.}: NimNode
+macro genMeth(stmtls) =
+  result = newStmtList()
+  result.add stmtls
+
+  stmtls.expectKind nnkStmtList
+  stmtls.expectLen 1
+  let Tsec = stmtls[0]
+  Tsec.expectKind nnkTypeSection
+  Tsec.expectLen 1
+  let Tdef = Tsec[0] 
+  Tdef.expectKind nnkTypeDef
+  let recList = Tdef.getFieldsFromTypeDef
+  when not Js:
+    Self = Tdef[0].basename
+    let SelfIdDef = newIdentDefs(ident"self", Self)
+    let emptyn = newEmptyNode()
+
+    # get `Xxx` from `type Xxx[*][{...}]`
+    var id = Tdef[0]
+    if id.kind == nnkPragmaExpr:
+      id = id[0]
+    if id.kind == nnkPostfix:
+      id = id[1]
+    let refName = id.strVal
+    let objId = ident refName & "Obj"
+    #idP[idIdx] = objId
+
+    # make `ref object ...` become `ref XxxObj`
+    let refT = Tdef[2]
+    refT.expectKind nnkRefTy
+    Tdef[2] = nnkRefTy.newTree objId
+  else:
+    var i = 0
+  for (id, typ, defval) in recList.fieldsFromList:
+    id.expectKind nnkPragmaExpr
+    let fieldId = id[0]
+    let stripedFieldId = ident fieldId.strVal[0 ..< ^4]
+    let expFieldId = stripedFieldId.postfix"*"
+    defval.expectKind nnkEmpty
+    typ.expectKind nnkProcTy
+    typ.expectLen 2 
+
+    when not Js:
+      let (params, pra) = (typ[0], typ[1])
+      params.insert 1, SelfIdDef  # modify inplace
+
+      let nparams = params.copyNimTree
+      let self = nparams[1][0]
+      let call = quote do:
+        `self`.`fieldId`()
+      assert call.kind == nnkCall
+      for i in 1..<nparams.len:
+        let p = nparams[i]
+        for j in 0..<p.len-2:
+          call.add p[j]
+      let body = call
+      let prc = nnkProcDef.newTree(expFieldId,
+                                   emptyn, emptyn, nparams, pra, emptyn, body)
+      result.add prc
+    else:
+      let def = recList[i]
+      def.expectLen 3  # hard to support `a, b: int`
+      def[0] = expFieldId
+      i.inc
+  when not Js:
+    let obj = quote do:
+      type `objId`{.used, pure, inheritable, exportc.} = object
+    let objDef = obj[0]
+    objDef[^1][^1] = recList
+    Tsec.add objDef
+
+macro itemCb(T: typedesc; res; def): untyped =
+  result = def
+  if def.kind in {nnkProcDef, nnkFuncDef, nnkLambda}:
+    def.addPragma ident"Pra"
+    when not Js:
+      let nres = ident res.strVal
+      let self = ident"self"
+      def.params.insert 1, newIdentDefs(self, Self)
+      def.body.insert 0,
+        quote do:
+          let `nres` = `T` `self`
+
+genMeth:
+  type
+    VsyncioBackend*{.pure, inheritable.} = ref object
+      getItemImpl{.exportc: "getItem".}: proc(key: cstring): VIOItemResult {.Pra.}
+      setItemImpl{.exportc: "setItem".}: proc(key: cstring, value: VIOItemResult) {.Pra.}
+      removeItemImpl{.exportc: "removeItem".}: proc(key: cstring) {.Pra.}
+      hasItemImpl{.exportc: "hasItem".}: proc(key: cstring): bool {.Pra.}  ## nilable on Js
+
+template setImplImpl(o: VsyncioBackend; field; prc) =
+  when Js:
+    o.field = prc
+  else:
+    o.`field Impl` = prc
+
+template setImpl*[T: VsyncioBackend](o: T; field; prc) =
+  bind itemCb, setImplImpl
+  setImplImpl(o, field, itemCb(T, o, prc))
+
+type
+  MemVIOBackend = ref object of VsyncioBackend
+    mem: Table[cstring, VIOItemResult]
 
   VirtFileIO* = ref object of FileIO
     ## A `FileIO` whose operations are delegated to the functions of a
     ## configured JS object (`backend`).
-    backend: Backend
+    backend: VsyncioBackend
     mode: FileMode  # opening mode; decides read/write/append semantics
  
 when Js:
@@ -68,20 +170,17 @@ when Js:
       proc `backend name`(o: JsObject): JsObject {.importjs: "#." & astToStr(name).}
       jsTypeOf(`backend name` o) == cstring"function"
     isJsFunc(getItem) and isJsFunc(setItem) and isJsFunc(removeItem)
-  converter jsToBackend*(backend: JsObject): Backend =
+  converter jsToBackend*(backend: JsObject): VsyncioBackend =
     assert not backend.isUndefined
     if backend.isNull:
       raise newException(IOError, "the backend JS object is null")
     if not backendHasStorageFns backend:
       raise newException(IOError,
         "the backend JS object must provide getItem/setItem/removeItem functions")
-    backend.to Backend
+    backend.to VsyncioBackend
 
-proc hasItem*(o: Backend; key: cstring): bool =
-  when Js:
+  proc hasItem*(o: VsyncioBackend; key: cstring): bool =
     o.toJs.hasItem key
-  else:
-    o.hasItemImpl(key)
  
 template mayCatchErr(body) =
   when Js:
@@ -90,7 +189,7 @@ template mayCatchErr(body) =
   else:
     body
 
-proc newVirtFileIO*(backend: Backend; name: string;
+proc newVirtFileIO*(backend: VsyncioBackend; name: string;
     mode: FileMode = fmRead; fd = FileHandle(-1)): VirtFileIO =
   ## Opens `name` as a raw file stored on `backend`, the configured JS
   ## object.
@@ -112,7 +211,7 @@ proc newVirtFileIO*(backend: Backend; name: string;
   of fmRead, fmReadWriteExisting:
     var missing = false
     mayCatchErr:
-      missing = not backend.hasItem(cstring name)
+      missing = not hasItem(backend, cstring name)
     if missing:
       setErrno ENOENT
       raise newException(IOError, "cannot open: " & name)
@@ -125,7 +224,7 @@ proc newVirtFileIO*(backend: Backend; name: string;
 when Js:
   template gen(localStorage) =
     const sname = astToStr(localStorage)
-    proc `get localStorage`*(): Backend {.
+    proc `get localStorage`*(): VsyncioBackend {.
         importjs: "(typeof "&sname&" === 'undefined' ? null : "&sname&")".}
       ## the builtin `XxxStorage` backend, `null` when unavailable at runtime
 
@@ -140,12 +239,12 @@ when Js:
   gen localStorage
   gen sessionStorage
 
-proc newInMemoryBackend*: Backend =
-  let res = MemBackend()
-  res.getItem = proc (k: cstring): ItemResult {.Pra.} = KeyError!res.mem[k]
-  res.hasItemImpl = proc (k: cstring): bool {.Pra.} = res.mem.contains k
-  res.setItem = proc (k: cstring, v: ItemResult) {.Pra.} = res.mem[k] = v
-  res.removeItem = proc (k: cstring) {.Pra.} = res.mem.del k
+proc newInMemVIOBackend*: VsyncioBackend =
+  let res = MemVIOBackend()
+  res.setImpl getItem, proc (k: cstring): VIOItemResult = KeyError!res.mem[k]
+  res.setImpl hasItem, proc (k: cstring): bool = res.mem.contains k
+  res.setImpl setItem, proc (k: cstring, v: VIOItemResult) = res.mem[k] = v
+  res.setImpl removeItem, proc (k: cstring) = res.mem.del k
   return res
 
 when Js:
@@ -165,7 +264,6 @@ when Js:
   proc strSlice(s: cstring; a, b: int): cstring {.importjs: "#.slice(#, #)".}
   proc `&`(x, y: cstring): cstring {.importjs: "# + #".}
   proc `[]`(s: cstring; sli: Slice[int]): cstring = s.strSlice(sli.a, sli.b + 1)
-  proc `[]`(s: cstring; a: int, b: BackwardsIndex): cstring = s[a..(int(b)-1)]
   proc nulStr(n: int): cstring {.importjs: "'\\0'.repeat(#)".}
 else:
   proc nulStr(n: int): string = newString(n)
@@ -176,15 +274,15 @@ proc checkOpen(f) {.raises: [IOError].} =
   if f.closed:
     raise newException(IOError, ioOnClosedErrMsg)
 
-proc getContent(f): ItemResult =
+proc getContent(f): VIOItemResult =
   ## whole file content as stored by the backend; "" when the key is missing
   result = ""
   let k = cstring f.name
   mayCatchErr:
-    if f.backend.hasItem(k):
+    if hasItem(f.backend, k):
       result = f.backend.getItem(k)
 
-proc setContent(f; content: ItemResult) =
+proc setContent(f; content: VIOItemResult) =
   mayCatchErr:
     f.backend.setItem(cstring f.name, content)
 
@@ -249,12 +347,17 @@ method isatty*(f): bool {.raises: [].} =
   ## storage files are never terminal devices
   false
 
+method getBlkSize*(f): Blksize {.raises: [].} =
+  ## storage files have no real descriptor; `normalize_buffering` must not
+  ## `fstat` the fake handle
+  DEFAULT_BUFFER_SIZE.Blksize
+
 method truncate*(f; size = f.getFilePos()): int64 =
   let s = f.getContent()
   f.setContent(s[0 ..< int size])
   size
 
-var configuredBackend = default Backend
+var configuredBackend = default VsyncioBackend
 
 proc removeFileViaBackend(path: cstring) {.noconv, raises: [OSError].} =
   ## `removeFile` impl while a virtual storage backend is configured.
@@ -265,23 +368,26 @@ proc removeFileViaBackend(path: cstring) {.noconv, raises: [OSError].} =
     # backend cleared: fall back to the platform default
     removeFileRaw(path)
   else:
-    if not o.hasItem(path):
+    if not hasItem(o, path):
       raise newException(FileNotFoundError, strerror(ENOENT))
     o.removeItem(path)
 
 when Js or useVIO or defined(nimdoc):
-  proc setVSyncioBackend*(o: Backend) =
-    ## only available on native build with -d:vio
+  proc setVSyncioBackend*(o: VsyncioBackend) =
+    ## only available:
+    ##   - on native build with -d:vio
+    ##   - on JS backend
+    ##
     ## EXT: set the object used by `open` on \
     ## pure-JS targets (browser/karax) or virtual filesystem.
     ## Configure it with any object providing the `Storage` functions; \
     ## when left nil, `open` falls back to:
     ## - when JS: `getLocalStorage`_, then `getSessionStorage`_.
-    ## - native with vio option on: `newInMemoryBackend`_
+    ## - native with vio option on: `newInMemVIOBackend`_
     configuredBackend = o
     set_removeFileImpl removeFileViaBackend
 
-proc getVSyncioBackend*(): Backend =
+proc getVSyncioBackend*(): VsyncioBackend =
   ## the backend `open` uses on virtual syncio:
   ## `configuredBackend`_ when set, else the first builtin storage available
   if not configuredBackend.isNil:
@@ -292,5 +398,5 @@ proc getVSyncioBackend*(): Backend =
       return ls
     getSessionStorage()
   else:
-    newInMemoryBackend()
+    newInMemVIOBackend()
 

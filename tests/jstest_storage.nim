@@ -19,7 +19,7 @@ import vsyncio/jsFile/bufferedio
 when Js:
   proc newBrokenBackend(): JsObject {.importjs: "({getItem: () => null})".}
 
-let sim = newInMemoryBackend()
+let sim = newInMemVIOBackend()
 
 suite "storage backend":
   test "write, then reopen for read":
@@ -177,7 +177,7 @@ suite "storage backend":
 when defined(jspure) or defined(jsAlert) or defined(karax):
   suite "`open` routes to the configured backend on pure-JS targets":
     test "roundtrip via open":
-      nio.setVSyncioBackend newInMemoryBackend()
+      nio.setVSyncioBackend newInMemVIOBackend()
       defer: nio.setVSyncioBackend nil
       var f = nio.open("viaOpen", fmWrite)
       f.write "via open"

@@ -1,12 +1,9 @@
 
 import ./[consts, warnings]
-import ./conditions
-when defined(js) or useVIO:
-  import ../jsFile/iobase
-  type File = IOBase
-else:
-  import std/syncio
+import std/syncio
+import ../jsFile/iobase
 import ../extraMeth/[m_getBlkSize, m_isatty]
+type File = IOBase|syncio.File
 
 proc norm_buffering*(file: File, buffering: var int): bool {.discardable.} =
   ## returns line_buffering
