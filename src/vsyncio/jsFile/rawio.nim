@@ -5,11 +5,12 @@
 ## standard streams are non-seekable and are read/written sequentially.
 
 const Js = defined(js)
-when Js:
-  import pkg/handy_sugars/trans_imp
+import pkg/handy_sugars/trans_imp
 import ./rawio/[base, fileio, virt]
 export base, virt
 when Js:
   impExpCwd rawio, [nodeno]
+else:
+  impExpCwd rawio, [native]
 export fileio except filePos, posIsSet
 
