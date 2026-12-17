@@ -1,7 +1,6 @@
 
 import ./private/utils
 genBase initBufAsPy:
-  import pkg/handy_sugars/assumes
   import pkg/errno
   from pkg/pyerrors/oserr import errnoMsg
   import ../private/[consts, getPrefBufSize]

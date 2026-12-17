@@ -1,7 +1,7 @@
 
 import ./private/utils
 gen flush:
-  import pkg/pyerrors/oserr
+  #import pkg/pyerrors/oserr
   import pkg/errno
   proc flush*(f: syncio.File) {.raises: [IOError].} =
     proc c_fflush(f: syncio.File): cint {.cdecl,
