@@ -10,8 +10,8 @@ template genImpl(imported; name; nameDef) {.dirty.} =
 
 template gen*(name; nameDef) {.dirty.} =
   bind genImpl
-  genImpl(../../jsFile, name, nameDef)
+  genImpl(../../fileimpl, name, nameDef)
 
 template genBase*(name; nameDef) {.dirty.} =
   bind genImpl
-  genImpl(../../jsFile/iobase, name, nameDef)
+  genImpl(../../fileimpl/iobase, name, nameDef)

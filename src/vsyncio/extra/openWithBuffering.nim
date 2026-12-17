@@ -8,7 +8,7 @@
 ## - it will perform normalization on given bufSize (paramter `buffering`), ref `initBufAsPy`_ for details.
 
 when defined(js):
-  import ../jsFile as fileobj_js
+  import ../fileimpl as fileobj_js
   export open
 else:
   import ../extraMeth/m_initBufAsPyInternal

@@ -1,7 +1,7 @@
 
 import ./[consts, warnings]
 import std/syncio
-import ../jsFile/iobase
+import ../fileimpl/iobase
 import ../extraMeth/[m_getBlkSize, m_isatty]
 type File = IOBase|syncio.File
 

@@ -119,7 +119,7 @@ when defined(js):
 
     when not (defined(deno) or defined(jspure)):
       import std/jsffi
-      import ../jsFile
+      import ../fileimpl
     proc readLineFromStdin(ps: cstring): cstring {.RlCbPragma.} =
       when defined(deno):
         # XXX: deno's prompt(ps) when ps is non-empty

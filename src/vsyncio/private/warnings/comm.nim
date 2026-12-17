@@ -2,7 +2,7 @@
 import ./warncls
 
 when defined(js):
-  import ../../jsFile/iobase as nio
+  import ../../fileimpl/iobase as nio
 else:
   import std/syncio as nio
 using

@@ -33,9 +33,8 @@ macro genSyncioFwds(defs: untyped): untyped =
       let p = params[i]
       p.expectKind nnkIdentDefs
       call.add p[0]
-    let expName = nnkPostfix.newTree(ident"*", name)
     result.add nnkMethodDef.newTree(
-      expName, def[1], def[2], params, def[4], def[5], call
+      name.postfix"*", def[1], def[2], params, def[4], def[5], call
     )
 
 genSyncioFwds:

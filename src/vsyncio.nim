@@ -1,8 +1,8 @@
 
 import ./vsyncio/private/conditions
 when defined(js) or useVIO:
-  import ./vsyncio/jsFile as fileobj_js
-  export fileobj_js except getBlkSize,
+  import ./vsyncio/fileimpl as fileobj
+  export fileobj except getBlkSize,
          initBufAsPy, pushCharBack, flush, endOfFileMayErr,
          isatty, # not exported to keep consist with std/syncio
          IOBase,

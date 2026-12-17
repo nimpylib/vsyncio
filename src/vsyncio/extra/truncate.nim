@@ -3,7 +3,7 @@ type CanIOOpenT = int|string
 import pkg/pyerrors/oserr
 
 when defined(js):
-  import ../jsFile/private/helpers
+  import ../fileimpl/private/helpers
   proc ftruncateImpl(file: Positive; length: Natural) =
     catchJsErrAndRaise fsFtruncateSync(file.cint, length.cint)
   proc truncateImpl(file: CanIOOpenT; length: Natural) =

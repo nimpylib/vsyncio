@@ -4,7 +4,7 @@
 
 import pkg/handy_sugars/trans_imp
 
-impExpCwd jsFile, [
+impExpCwd fileimpl, [
   iobase, rawio, bufferedio, stdios, openfile,
 ]
 

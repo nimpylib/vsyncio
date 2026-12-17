@@ -11,8 +11,8 @@ when Js:
   import std/jsffi
 
 import vsyncio as nio
-import vsyncio/jsFile/bufferedio
-import vsyncio/jsFile/rawio/virt
+import vsyncio/fileimpl/bufferedio
+import vsyncio/fileimpl/rawio/virt
 
 when Js:
   proc newBrokenBackend(): JsObject {.importjs: "({getItem: () => null})".}
