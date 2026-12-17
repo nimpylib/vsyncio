@@ -7,6 +7,7 @@ when defined(js) or useVIO:
          isatty, # not exported to keep consist with std/syncio
          IOBase,
          RawIOBase, FileIO,
+         newNodenoFileIO, newNativeFileIO, newVirtFileIO,
          BufferedIOBase, BufferedWriter, BufferedReader,
          BufferedRWPair, BufferedRandom
 else:
