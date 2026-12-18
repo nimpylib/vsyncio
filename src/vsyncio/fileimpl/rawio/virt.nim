@@ -28,11 +28,12 @@ import std/tables
 
 import pkg/handy_sugars/objFields
 import pkg/handy_sugars/assumes
-import pkg/pyerrors/oserr
-import pkg/errno
-
 import ../../private/[consts, conditions, blksize]
-import ../../extra/removeFileLib
+
+import pkg/errno
+when useVIO:
+  import pkg/pyerrors/oserr
+  import ../../extra/removeFileLib
 
 import ../iobase
 import ./fileio
@@ -359,20 +360,21 @@ method truncate*(f; size = f.getFilePos()): int64 =
 
 var configuredBackend = default VsyncioBackend
 
-proc removeFileViaBackend(path: cstring) {.noconv, raises: [OSError].} =
-  ## `removeFile` impl while a virtual storage backend is configured.
-  ## NOTE: it consults `configuredBackend` at call time, as `noconv`
-  ##   procs cannot capture it
-  let o = configuredBackend
-  if o.isNil:
-    # backend cleared: fall back to the platform default
-    removeFileRaw(path)
-  else:
-    if not hasItem(o, path):
-      raise newException(FileNotFoundError, strerror(ENOENT))
-    o.removeItem(path)
+when useVIO or defined(nimdoc):
+  when useVIO:
+    proc removeFileViaBackend(path: cstring) {.noconv, raises: [OSError].} =
+      ## `removeFile` impl while a virtual storage backend is configured.
+      ## NOTE: it consults `configuredBackend` at call time, as `noconv`
+      ##   procs cannot capture it
+      let o = configuredBackend
+      if o.isNil:
+        # backend cleared: fall back to the platform default
+        removeFileRaw(path)
+      else:
+        if not hasItem(o, path):
+          raise newException(FileNotFoundError, strerror(ENOENT))
+        o.removeItem(path)
 
-when Js or useVIO or defined(nimdoc):
   proc setVSyncioBackend*(o: VsyncioBackend) =
     ## only available:
     ##   - on native build with -d:vio
@@ -384,8 +386,11 @@ when Js or useVIO or defined(nimdoc):
     ## when left nil, `open` falls back to:
     ## - when JS: `getLocalStorage`_, then `getSessionStorage`_.
     ## - native with vio option on: `newInMemVIOBackend`_
-    configuredBackend = o
-    set_removeFileImpl removeFileViaBackend
+    when useVIO:
+      configuredBackend = o
+      set_removeFileImpl removeFileViaBackend
+    else:
+      unreachable
 
 proc getVSyncioBackend*(): VsyncioBackend =
   ## the backend `open` uses on virtual syncio:

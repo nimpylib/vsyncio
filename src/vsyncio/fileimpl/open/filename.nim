@@ -41,13 +41,15 @@ proc open*(f: var File, p: string, mode: FileMode = fmRead, buffering = -1): boo
         denoFile = denoOpenSync(cstring p, denoOpenOpts(mode))
       if denoFile.isNull: return false
       raw = newDenoFileIO(denoFile, p, mode)
+  when useVIO or Js:
+    if buffering == 0:
+      f = raw
+    else:
+      f = new[BufferedIOBase](raw)
+      f.initBufAsPyInternal buffering
+    result = true
+  elif defined(nimdoc): raise newException(IOError, "this does thing on nimdoc")
   else: {.error: "unreachable".}
-  if buffering == 0:
-    f = raw
-  else:
-    f = new[BufferedIOBase](raw)
-    f.initBufAsPyInternal buffering
-  result = true
 
 proc open*(filename: string,
             mode: FileMode = fmRead, buffering = -1): File =
