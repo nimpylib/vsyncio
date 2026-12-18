@@ -1,0 +1,3 @@
+nimTitle	getPrefBufSize	vsyncio/private/getPrefBufSize.html	module vsyncio/private/getPrefBufSize		0
+nim	norm_buffering	vsyncio/private/getPrefBufSize.html#norm_buffering,File,int	proc norm_buffering(file: File; buffering: var int): bool		8
+nim	norm_buffering_for_binary	vsyncio/private/getPrefBufSize.html#norm_buffering_for_binary,File,int,static[int]	proc norm_buffering_for_binary(file: File; buffering: var int;\n                          stacklevel: static[int] = 1)		26

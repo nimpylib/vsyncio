@@ -1,0 +1,4 @@
+nimTitle	filename	vsyncio/fileimpl/open/filename.html	module vsyncio/fileimpl/open/filename		0
+nim	open	vsyncio/fileimpl/open/filename.html#open,File,string,FileMode,int	proc open(f: var File; p: string; mode: FileMode = fmRead; buffering = -1): bool		15
+nim	open	vsyncio/fileimpl/open/filename.html#open,string,FileMode,int	proc open(filename: string; mode: FileMode = fmRead; buffering = -1): File		54
+nimgrp	open	vsyncio/fileimpl/open/filename.html#open-procs-all	proc		15

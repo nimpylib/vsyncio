@@ -1,0 +1,35 @@
+nimTitle	iobase	vsyncio/fileimpl/iobase.html	module vsyncio/fileimpl/iobase		0
+nim	IOBase	vsyncio/fileimpl/iobase.html#IOBase	type IOBase		15
+nim	File	vsyncio/fileimpl/iobase.html#File	type File		18
+nim	stdin	vsyncio/fileimpl/iobase.html#stdin	var stdin		20
+nim	stdout	vsyncio/fileimpl/iobase.html#stdout	var stdout		20
+nim	stderr	vsyncio/fileimpl/iobase.html#stderr	var stderr		20
+nim	closed	vsyncio/fileimpl/iobase.html#closed	proc closed(f: IOBase): bool		23
+nim	getFilePos	vsyncio/fileimpl/iobase.html#getFilePos.e	method getFilePos(f: IOBase): int64		40
+nim	setFilePos	vsyncio/fileimpl/iobase.html#setFilePos.e,,int64,FileSeekPos	method setFilePos(f: IOBase; pos: int64; rel: FileSeekPos = fspSet)		42
+nim	getFileSize	vsyncio/fileimpl/iobase.html#getFileSize.e	method getFileSize(f: IOBase): int64		43
+nim	initBufAsPy	vsyncio/fileimpl/iobase.html#initBufAsPy.e,,int	method initBufAsPy(f: IOBase; buf: int)		45
+nim	pushCharBack	vsyncio/fileimpl/iobase.html#pushCharBack.e,,char	method pushCharBack(f: IOBase; c: char)		48
+nim	isatty	vsyncio/fileimpl/iobase.html#isatty.e	method isatty(f: IOBase): bool		51
+nim	truncate	vsyncio/fileimpl/iobase.html#truncate.e	method truncate(f: IOBase; size = f.getFilePos()): int64		53
+nim	getBlkSize	vsyncio/fileimpl/iobase.html#getBlkSize.e	method getBlkSize(f: IOBase): Blksize		55
+nim	getFileHandle	vsyncio/fileimpl/iobase.html#getFileHandle.e	method getFileHandle(f: IOBase): FileHandle		56
+nim	close	vsyncio/fileimpl/iobase.html#close.e	method close(f: IOBase)		58
+nim	flush	vsyncio/fileimpl/iobase.html#flush.e	method flush(f: IOBase)		62
+nim	flushFile	vsyncio/fileimpl/iobase.html#flushFile.e	method flushFile(f: IOBase)		65
+nim	readBuffer	vsyncio/fileimpl/iobase.html#readBuffer.e,,NPointer,Natural	method readBuffer(f: IOBase; buffer: NPointer; len: Natural): int		71
+nim	readChars	vsyncio/fileimpl/iobase.html#readChars.e,,openArray[char]	method readChars(f: IOBase; dst: var openArray[char]): int		86
+nim	readBytes	vsyncio/fileimpl/iobase.html#readBytes.e,,openArray[int8]	method readBytes(f: IOBase; dst: var openArray[int8]): int		87
+nim	readBytes	vsyncio/fileimpl/iobase.html#readBytes.e,,openArray[uint8]	method readBytes(f: IOBase; dst: var openArray[uint8]): int		88
+nim	readChar	vsyncio/fileimpl/iobase.html#readChar.e	method readChar(f: IOBase): char		90
+nim	endOfFileMayErr	vsyncio/fileimpl/iobase.html#endOfFileMayErr.e	method endOfFileMayErr(f: IOBase): bool		98
+nim	endOfFile	vsyncio/fileimpl/iobase.html#endOfFile.e	method endOfFile(f: IOBase): bool		105
+nim	readAll	vsyncio/fileimpl/iobase.html#readAll.e	method readAll(f: IOBase): string		112
+nim	readLine	vsyncio/fileimpl/iobase.html#readLine.e	method readLine(f: IOBase): string		121
+nim	writeBuffer	vsyncio/fileimpl/iobase.html#writeBuffer.e,,NPointer,Natural	method writeBuffer(f: IOBase; buffer: NPointer; len: Natural): int		135
+nim	write	vsyncio/fileimpl/iobase.html#write.e,,char	method write(f: IOBase; c: char)		162
+nim	write	vsyncio/fileimpl/iobase.html#write.e,,string	method write(f: IOBase; s: string)		168
+nim	write	vsyncio/fileimpl/iobase.html#write.e,,cstring	method write(f: IOBase; s: cstring)		172
+nim	writeLine	vsyncio/fileimpl/iobase.html#writeLine.e,,string	method writeLine(f: IOBase; s: string)		177
+nimgrp	write	vsyncio/fileimpl/iobase.html#write-methods-all	method		162
+nimgrp	readbytes	vsyncio/fileimpl/iobase.html#readBytes-methods-all	method		87

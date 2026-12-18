@@ -1,0 +1,2 @@
+nimTitle	filehandle	vsyncio/fileimpl/open/filehandle.html	module vsyncio/fileimpl/open/filehandle		0
+nim	open	vsyncio/fileimpl/open/filehandle.html#open,File,FileHandle,FileMode,int	proc open(f: var File; filehandle: FileHandle; mode: FileMode = fmRead;\n     buffering = -1): bool		8

@@ -1,0 +1,2 @@
+nimTitle	dbg	vsyncio/private/warnings/dbg.html	module vsyncio/private/warnings/dbg		0
+nim	catch_warnings_it	vsyncio/private/warnings/dbg.html#catch_warnings_it.t,,	template catch_warnings_it(doIt; body)		13

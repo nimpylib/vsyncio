@@ -1,0 +1,4 @@
+nimTitle	consts	vsyncio/private/consts.html	module vsyncio/private/consts		0
+nim	DEFAULT_BUFFER_SIZE	vsyncio/private/consts.html#DEFAULT_BUFFER_SIZE	const DEFAULT_BUFFER_SIZE		2
+nim	ioOnClosedErrMsg	vsyncio/private/consts.html#ioOnClosedErrMsg	const ioOnClosedErrMsg		5
+nim	nonTextNoLineBuffering	vsyncio/private/consts.html#nonTextNoLineBuffering	const nonTextNoLineBuffering		6

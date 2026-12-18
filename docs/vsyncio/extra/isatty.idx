@@ -1,0 +1,2 @@
+nimTitle	isatty	vsyncio/extra/isatty.html	module vsyncio/extra/isatty		0
+nim	isatty	vsyncio/extra/isatty.html#isatty,int	proc isatty(fd: int): bool		24

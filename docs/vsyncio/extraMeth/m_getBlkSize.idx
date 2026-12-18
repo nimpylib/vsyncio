@@ -1,0 +1,2 @@
+nimTitle	m_getBlkSize	vsyncio/extraMeth/m_getBlkSize.html	module vsyncio/extraMeth/m_getBlkSize		0
+nim	getBlkSize	vsyncio/extraMeth/m_getBlkSize.html#getBlkSize	proc getBlkSize(f: syncio.File): Blksize		9

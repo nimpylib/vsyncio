@@ -1,0 +1,3 @@
+nimTitle	utils	vsyncio/extraMeth/private/utils.html	module vsyncio/extraMeth/private/utils		0
+nim	gen	vsyncio/extraMeth/private/utils.html#gen.t,,	template gen(name; nameDef)		11
+nim	genBase	vsyncio/extraMeth/private/utils.html#genBase.t,,	template genBase(name; nameDef)		15

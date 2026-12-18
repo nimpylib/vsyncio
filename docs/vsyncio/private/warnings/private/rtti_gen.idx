@@ -1,0 +1,8 @@
+nimTitle	rtti_gen	vsyncio/private/warnings/private/rtti_gen.html	module vsyncio/private/warnings/private/rtti_gen		0
+nim	Class	vsyncio/private/warnings/private/rtti_gen.html#Class	type Class		5
+nim	declBaseClass	vsyncio/private/warnings/private/rtti_gen.html#declBaseClass.t,,untyped	template declBaseClass(Cls; Base: untyped = RootObj)		44
+nim	declClass	vsyncio/private/warnings/private/rtti_gen.html#declClass.t,,	template declClass(Cls, Base)		52
+nim	`==`	vsyncio/private/warnings/private/rtti_gen.html#==,Class,typedesc	proc `==`(wc: Class; t: typedesc): bool		59
+nim	hash	vsyncio/private/warnings/private/rtti_gen.html#hash,Class	proc hash(cls: Class): Hash		62
+nim	issubclass	vsyncio/private/warnings/private/rtti_gen.html#issubclass,Class,Class	proc issubclass(x, y: Class): bool		65
+nim	issubclass	vsyncio/private/warnings/private/rtti_gen.html#issubclass.t,ref.T,ref.T	template issubclass[T](x, y: ref T): bool		71

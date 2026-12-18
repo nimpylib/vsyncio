@@ -1,0 +1,4 @@
+nimTitle	filters	vsyncio/private/warnings/filters.html	module vsyncio/private/warnings/filters		0
+nim	getDefRegistry	vsyncio/private/warnings/filters.html#getDefRegistry	proc getDefRegistry(): auto		9
+nim	do_filters	vsyncio/private/warnings/filters.html#do_filters	var do_filters		12
+nim	decl_do_filters	vsyncio/private/warnings/filters.html#decl_do_filters.t	template decl_do_filters(body)		18

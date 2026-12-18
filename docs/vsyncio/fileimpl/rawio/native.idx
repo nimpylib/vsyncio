@@ -1,0 +1,14 @@
+nimTitle	native	vsyncio/fileimpl/rawio/native.html	module vsyncio/fileimpl/rawio/native		0
+nim	NativeFileIO	vsyncio/fileimpl/rawio/native.html#NativeFileIO	type NativeFileIO		15
+nim	readBuffer	vsyncio/fileimpl/rawio/native.html#readBuffer.e,NativeFileIO,NPointer,Natural	method readBuffer(f: NativeFileIO; buffer: NPointer; len: Natural): int		40
+nim	writeBuffer	vsyncio/fileimpl/rawio/native.html#writeBuffer.e,NativeFileIO,NPointer,Natural	method writeBuffer(f: NativeFileIO; buffer: NPointer; len: Natural): int		41
+nim	getFilePos	vsyncio/fileimpl/rawio/native.html#getFilePos.e,NativeFileIO	method getFilePos(f: NativeFileIO): int64		42
+nim	getFileSize	vsyncio/fileimpl/rawio/native.html#getFileSize.e,NativeFileIO	method getFileSize(f: NativeFileIO): int64		43
+nim	flush	vsyncio/fileimpl/rawio/native.html#flush.e,NativeFileIO	method flush(f: NativeFileIO)		39
+nim	setFilePos	vsyncio/fileimpl/rawio/native.html#setFilePos.e,NativeFileIO,int64,FileSeekPos	method setFilePos(f: NativeFileIO; pos: int64; rel: FileSeekPos = fspSet)		46
+nim	close	vsyncio/fileimpl/rawio/native.html#close.e,NativeFileIO	method close(f: NativeFileIO)		52
+nim	truncate	vsyncio/fileimpl/rawio/native.html#truncate.e,NativeFileIO	method truncate(f: NativeFileIO; size = f.getFilePos()): int64		58
+nim	newNativeFileIO	vsyncio/fileimpl/rawio/native.html#newNativeFileIO,,string,FileMode	proc newNativeFileIO(file: syncio.File; name: string; mode: FileMode = fmRead): NativeFileIO		71
+nim	newNativeFileIO	vsyncio/fileimpl/rawio/native.html#newNativeFileIO,string,FileMode	proc newNativeFileIO(filename: string; mode: FileMode = fmRead): NativeFileIO		78
+nim	newNativeFileIO	vsyncio/fileimpl/rawio/native.html#newNativeFileIO,FileHandle,string,FileMode	proc newNativeFileIO(fd: FileHandle; name: string; mode: FileMode = fmRead): NativeFileIO		82
+nimgrp	newnativefileio	vsyncio/fileimpl/rawio/native.html#newNativeFileIO-procs-all	proc		71

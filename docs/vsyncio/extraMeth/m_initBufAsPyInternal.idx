@@ -1,0 +1,2 @@
+nimTitle	m_initBufAsPyInternal	vsyncio/extraMeth/m_initBufAsPyInternal.html	module vsyncio/extraMeth/m_initBufAsPyInternal		0
+nim	initBufAsPyInternal	vsyncio/extraMeth/m_initBufAsPyInternal.html#initBufAsPyInternal,,int	proc initBufAsPyInternal(nfile: nio.File; buf: int)		7

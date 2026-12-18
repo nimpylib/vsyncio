@@ -1,0 +1,3 @@
+nimTitle	truncate	vsyncio/extra/truncate.html	module vsyncio/extra/truncate		0
+nim	ftruncate	vsyncio/extra/truncate.html#ftruncate,Positive,Natural	proc ftruncate(file: Positive; length: Natural)		54
+nim	truncate	vsyncio/extra/truncate.html#truncate,CanIOOpenT,Natural	proc truncate(file: CanIOOpenT; length: Natural)		58

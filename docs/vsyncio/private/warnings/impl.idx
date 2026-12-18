@@ -1,0 +1,8 @@
+nimTitle	impl	vsyncio/private/warnings/impl.html	module vsyncio/private/warnings/impl		0
+nim	formatwarning	vsyncio/private/warnings/impl.html#formatwarning,string,WarningClass,,	proc formatwarning(message: string; category: WarningClass; filename: string;\n              lineno: int; line = None): string		11
+nim	formatwarning	vsyncio/private/warnings/impl.html#formatwarning,ref.Warning,WarningClass,,	proc formatwarning(message: ref Warning; category: WarningClass; filename: string;\n              lineno: int; line = None): string		32
+nim	showwarnmsg	vsyncio/private/warnings/impl.html#showwarnmsg	var showwarnmsg		44
+nim	showwarning	vsyncio/private/warnings/impl.html#showwarning,,,,,ptr CFile	proc showwarning(message: string | (ref Warning); category: category:type;\n            filename: string; lineno: int; file: nio.File = nil; line = None)		51
+nim	warn_explicit	vsyncio/private/warnings/impl.html#warn_explicit,,,,	proc warn_explicit(message: string | (ref Warning); category: category:type;\n              filename: string; lineno: int; module = None;\n              registry = getDefRegistry(); module_globals = None; source = None)		68
+nim	warn	vsyncio/private/warnings/impl.html#warn.t,,typedesc[Warning],int	template warn(message: string | (ref Warning); category: typedesc[Warning] = UserWarning;\n     stacklevel = 1; source = None)		81
+nimgrp	formatwarning	vsyncio/private/warnings/impl.html#formatwarning-procs-all	proc		11

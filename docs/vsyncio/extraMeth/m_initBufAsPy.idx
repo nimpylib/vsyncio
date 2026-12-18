@@ -1,0 +1,2 @@
+nimTitle	m_initBufAsPy	vsyncio/extraMeth/m_initBufAsPy.html	module vsyncio/extraMeth/m_initBufAsPy		0
+nim	initBufAsPy	vsyncio/extraMeth/m_initBufAsPy.html#initBufAsPy,,int	proc initBufAsPy(nfile: syncio.File; buf: int)		17

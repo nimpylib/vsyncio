@@ -1,0 +1,4 @@
+nimTitle	blksize	vsyncio/private/blksize.html	module vsyncio/private/blksize		0
+nim	StatHasBlksize	vsyncio/private/blksize.html#StatHasBlksize	const StatHasBlksize		3
+nim	Blksize	vsyncio/private/blksize.html#Blksize	type Blksize		5
+nim	toIntClamped	vsyncio/private/blksize.html#toIntClamped,Blksize	proc toIntClamped(x: Blksize): int		9

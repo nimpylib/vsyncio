@@ -1,0 +1,79 @@
+nimTitle	warncls	vsyncio/private/warnings/warncls.html	module vsyncio/private/warnings/warncls		0
+nim	Warning	vsyncio/private/warnings/warncls.html#Warning	object Warning		47
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]	converter getClass(t: typedesc[Warning | ref Warning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.Warning	proc getClass(t: ref Warning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.Warning	method initRTTI(result: ref Warning)		36
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.Warning	proc new(result: var ref Warning)		39
+nim	newWarning	vsyncio/private/warnings/warncls.html#newWarning	proc newWarning(): ref Warning		6
+nim	newException	vsyncio/private/warnings/warncls.html#newException,typedesc[W],string	proc newException[W: Warning](w: typedesc[W]; msg: string): ref Warning		9
+nim	str	vsyncio/private/warnings/warncls.html#str.e	method str(self): string		14
+nim	UserWarning	vsyncio/private/warnings/warncls.html#UserWarning	object UserWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_2	converter getClass(t: typedesc[UserWarning | ref UserWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.UserWarning	proc getClass(t: ref UserWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.UserWarning	method initRTTI(result: ref UserWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.UserWarning	proc new(result: var ref UserWarning)		39
+nim	newUserWarning	vsyncio/private/warnings/warncls.html#newUserWarning	proc newUserWarning(): ref UserWarning		17
+nim	DeprecationWarning	vsyncio/private/warnings/warncls.html#DeprecationWarning	object DeprecationWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_3	converter getClass(t: typedesc[DeprecationWarning | ref DeprecationWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.DeprecationWarning	proc getClass(t: ref DeprecationWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.DeprecationWarning	method initRTTI(result: ref DeprecationWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.DeprecationWarning	proc new(result: var ref DeprecationWarning)		39
+nim	newDeprecationWarning	vsyncio/private/warnings/warncls.html#newDeprecationWarning	proc newDeprecationWarning(): ref DeprecationWarning		17
+nim	PendingDeprecationWarning	vsyncio/private/warnings/warncls.html#PendingDeprecationWarning	object PendingDeprecationWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_4	converter getClass(t: typedesc[PendingDeprecationWarning | ref PendingDeprecationWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.PendingDeprecationWarning	proc getClass(t: ref PendingDeprecationWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.PendingDeprecationWarning	method initRTTI(result: ref PendingDeprecationWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.PendingDeprecationWarning	proc new(result: var ref PendingDeprecationWarning)		39
+nim	newPendingDeprecationWarning	vsyncio/private/warnings/warncls.html#newPendingDeprecationWarning	proc newPendingDeprecationWarning(): ref PendingDeprecationWarning		17
+nim	SyntaxWarning	vsyncio/private/warnings/warncls.html#SyntaxWarning	object SyntaxWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_5	converter getClass(t: typedesc[SyntaxWarning | ref SyntaxWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.SyntaxWarning	proc getClass(t: ref SyntaxWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.SyntaxWarning	method initRTTI(result: ref SyntaxWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.SyntaxWarning	proc new(result: var ref SyntaxWarning)		39
+nim	newSyntaxWarning	vsyncio/private/warnings/warncls.html#newSyntaxWarning	proc newSyntaxWarning(): ref SyntaxWarning		17
+nim	RuntimeWarning	vsyncio/private/warnings/warncls.html#RuntimeWarning	object RuntimeWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_6	converter getClass(t: typedesc[RuntimeWarning | ref RuntimeWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.RuntimeWarning	proc getClass(t: ref RuntimeWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.RuntimeWarning	method initRTTI(result: ref RuntimeWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.RuntimeWarning	proc new(result: var ref RuntimeWarning)		39
+nim	newRuntimeWarning	vsyncio/private/warnings/warncls.html#newRuntimeWarning	proc newRuntimeWarning(): ref RuntimeWarning		17
+nim	FutureWarning	vsyncio/private/warnings/warncls.html#FutureWarning	object FutureWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_7	converter getClass(t: typedesc[FutureWarning | ref FutureWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.FutureWarning	proc getClass(t: ref FutureWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.FutureWarning	method initRTTI(result: ref FutureWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.FutureWarning	proc new(result: var ref FutureWarning)		39
+nim	newFutureWarning	vsyncio/private/warnings/warncls.html#newFutureWarning	proc newFutureWarning(): ref FutureWarning		17
+nim	ImportWarning	vsyncio/private/warnings/warncls.html#ImportWarning	object ImportWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_8	converter getClass(t: typedesc[ImportWarning | ref ImportWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.ImportWarning	proc getClass(t: ref ImportWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.ImportWarning	method initRTTI(result: ref ImportWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.ImportWarning	proc new(result: var ref ImportWarning)		39
+nim	newImportWarning	vsyncio/private/warnings/warncls.html#newImportWarning	proc newImportWarning(): ref ImportWarning		17
+nim	UnicodeWarning	vsyncio/private/warnings/warncls.html#UnicodeWarning	object UnicodeWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_9	converter getClass(t: typedesc[UnicodeWarning | ref UnicodeWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.UnicodeWarning	proc getClass(t: ref UnicodeWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.UnicodeWarning	method initRTTI(result: ref UnicodeWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.UnicodeWarning	proc new(result: var ref UnicodeWarning)		39
+nim	newUnicodeWarning	vsyncio/private/warnings/warncls.html#newUnicodeWarning	proc newUnicodeWarning(): ref UnicodeWarning		17
+nim	BytesWarning	vsyncio/private/warnings/warncls.html#BytesWarning	object BytesWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_10	converter getClass(t: typedesc[BytesWarning | ref BytesWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.BytesWarning	proc getClass(t: ref BytesWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.BytesWarning	method initRTTI(result: ref BytesWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.BytesWarning	proc new(result: var ref BytesWarning)		39
+nim	newBytesWarning	vsyncio/private/warnings/warncls.html#newBytesWarning	proc newBytesWarning(): ref BytesWarning		17
+nim	EncodingWarning	vsyncio/private/warnings/warncls.html#EncodingWarning	object EncodingWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_11	converter getClass(t: typedesc[EncodingWarning | ref EncodingWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.EncodingWarning	proc getClass(t: ref EncodingWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.EncodingWarning	method initRTTI(result: ref EncodingWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.EncodingWarning	proc new(result: var ref EncodingWarning)		39
+nim	newEncodingWarning	vsyncio/private/warnings/warncls.html#newEncodingWarning	proc newEncodingWarning(): ref EncodingWarning		17
+nim	ResourceWarning	vsyncio/private/warnings/warncls.html#ResourceWarning	object ResourceWarning		54
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass.c,typedesc[]_12	converter getClass(t: typedesc[ResourceWarning | ref ResourceWarning]): Class		34
+nim	getClass	vsyncio/private/warnings/warncls.html#getClass,ref.ResourceWarning	proc getClass(t: ref ResourceWarning): auto		35
+nim	initRTTI	vsyncio/private/warnings/warncls.html#initRTTI.e,ref.ResourceWarning	method initRTTI(result: ref ResourceWarning)		55
+nim	new	vsyncio/private/warnings/warncls.html#new,ref.ResourceWarning	proc new(result: var ref ResourceWarning)		39
+nim	newResourceWarning	vsyncio/private/warnings/warncls.html#newResourceWarning	proc newResourceWarning(): ref ResourceWarning		17
+nimgrp	getclass	vsyncio/private/warnings/warncls.html#getClass-procs-all	proc		35
+nimgrp	new	vsyncio/private/warnings/warncls.html#new-procs-all	proc		39
+nimgrp	initrtti	vsyncio/private/warnings/warncls.html#initRTTI-methods-all	method		36
+nimgrp	getclass	vsyncio/private/warnings/warncls.html#getClass-converters-all	converter		34

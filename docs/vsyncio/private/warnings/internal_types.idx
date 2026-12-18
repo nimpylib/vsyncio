@@ -1,0 +1,3 @@
+nimTitle	internal_types	vsyncio/private/warnings/internal_types.html	module vsyncio/private/warnings/internal_types		0
+nim	WarningMessage	vsyncio/private/warnings/internal_types.html#WarningMessage	type WarningMessage		8
+nim	newWarningMessage	vsyncio/private/warnings/internal_types.html#newWarningMessage,,,,,File	proc newWarningMessage(message: string | (ref Warning); category: category:type;\n                  filename: string; lineno: int; file: File = nil; line = None): auto		20

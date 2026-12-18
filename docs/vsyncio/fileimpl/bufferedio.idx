@@ -1,0 +1,19 @@
+nimTitle	bufferedio	vsyncio/fileimpl/bufferedio.html	module vsyncio/fileimpl/bufferedio		0
+nim	BufferedIOBase	vsyncio/fileimpl/bufferedio.html#BufferedIOBase	type BufferedIOBase		19
+nim	new	vsyncio/fileimpl/bufferedio.html#new,RawIOBase	proc new[F: BufferedIOBase](raw: RawIOBase): F		36
+nim	initBufAsPy	vsyncio/fileimpl/bufferedio.html#initBufAsPy.e,BufferedIOBase,int	method initBufAsPy(f: BufferedIOBase; buf: int)		39
+nim	getFileHandle	vsyncio/fileimpl/bufferedio.html#getFileHandle.e_2	method getFileHandle(f: BufferedIOBase): auto		51
+nim	isatty	vsyncio/fileimpl/bufferedio.html#isatty.e_2	method isatty(f: BufferedIOBase): auto		52
+nim	getBlksize	vsyncio/fileimpl/bufferedio.html#getBlksize.e_2	method getBlksize(f: BufferedIOBase): auto		53
+nim	truncate	vsyncio/fileimpl/bufferedio.html#truncate.e_2	method truncate(f: BufferedIOBase; size = f.getFilePos()): int64		55
+nim	getFilePos	vsyncio/fileimpl/bufferedio.html#getFilePos.e_2	method getFilePos(f: BufferedIOBase): int64		64
+nim	readChar	vsyncio/fileimpl/bufferedio.html#readChar.e_2	method readChar(f: BufferedIOBase): char		95
+nim	readBuffer	vsyncio/fileimpl/bufferedio.html#readBuffer.e,,NPointer,Natural_2	method readBuffer(f: BufferedIOBase; buffer: NPointer; len: Natural): int		106
+nim	pushCharBack	vsyncio/fileimpl/bufferedio.html#pushCharBack.e,,char_2	method pushCharBack(f: BufferedIOBase; c: char)		114
+nim	readChars	vsyncio/fileimpl/bufferedio.html#readChars.e,,openArray[char]_2	method readChars(f: BufferedIOBase; dst: var openArray[char]): int		120
+nim	writeBuffer	vsyncio/fileimpl/bufferedio.html#writeBuffer.e,,NPointer,Natural_2	method writeBuffer(f: BufferedIOBase; buf: NPointer; len: Natural): int		128
+nim	write	vsyncio/fileimpl/bufferedio.html#write.e,,char_2	method write(f: BufferedIOBase; c: char)		155
+nim	setFilePos	vsyncio/fileimpl/bufferedio.html#setFilePos.e,,int64,FileSeekPos_2	method setFilePos(f: BufferedIOBase; pos: int64; rel: FileSeekPos = fspSet)		164
+nim	getFileSize	vsyncio/fileimpl/bufferedio.html#getFileSize.e_2	method getFileSize(f: BufferedIOBase): int64		171
+nim	flush	vsyncio/fileimpl/bufferedio.html#flush.e_2	method flush(f: BufferedIOBase)		177
+nim	close	vsyncio/fileimpl/bufferedio.html#close.e_2	method close(f: BufferedIOBase)		182

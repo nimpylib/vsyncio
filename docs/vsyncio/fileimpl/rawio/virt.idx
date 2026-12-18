@@ -1,0 +1,19 @@
+nimTitle	virt	vsyncio/fileimpl/rawio/virt.html	module vsyncio/fileimpl/rawio/virt		0
+nim	VIOItemResult	vsyncio/fileimpl/rawio/virt.html#VIOItemResult	type VIOItemResult		45
+nim	VsyncioBackend	vsyncio/fileimpl/rawio/virt.html#VsyncioBackend	type VsyncioBackend		136
+nim	getItem	vsyncio/fileimpl/rawio/virt.html#getItem,VsyncioBackend,cstring	proc getItem(self: VsyncioBackend; key: cstring): VIOItemResult		99
+nim	setItem	vsyncio/fileimpl/rawio/virt.html#setItem,VsyncioBackend,cstring,VIOItemResult	proc setItem(self: VsyncioBackend; key: cstring; value: VIOItemResult)		99
+nim	removeItem	vsyncio/fileimpl/rawio/virt.html#removeItem,VsyncioBackend,cstring	proc removeItem(self: VsyncioBackend; key: cstring)		99
+nim	hasItem	vsyncio/fileimpl/rawio/virt.html#hasItem,VsyncioBackend,cstring	proc hasItem(self: VsyncioBackend; key: cstring): bool		134
+nim	setImpl	vsyncio/fileimpl/rawio/virt.html#setImpl.t,T,,	template setImpl[T: VsyncioBackend](o: T; field; prc)		148
+nim	VirtFileIO	vsyncio/fileimpl/rawio/virt.html#VirtFileIO	type VirtFileIO		156
+nim	newVirtFileIO	vsyncio/fileimpl/rawio/virt.html#newVirtFileIO,VsyncioBackend,string,FileMode	proc newVirtFileIO(backend: VsyncioBackend; name: string; mode: FileMode = fmRead;\n              fd = FileHandle(-1)): VirtFileIO		193
+nim	newInMemVIOBackend	vsyncio/fileimpl/rawio/virt.html#newInMemVIOBackend	proc newInMemVIOBackend(): VsyncioBackend		243
+nim	readBuffer	vsyncio/fileimpl/rawio/virt.html#readBuffer.e,,NPointer,Natural	method readBuffer(f: VirtFileIO; buf: NPointer; len: Natural): int		290
+nim	writeBuffer	vsyncio/fileimpl/rawio/virt.html#writeBuffer.e,,NPointer,Natural	method writeBuffer(f: VirtFileIO; buf: NPointer; len: Natural): int		312
+nim	getFileSize	vsyncio/fileimpl/rawio/virt.html#getFileSize.e	method getFileSize(f: VirtFileIO): int64		342
+nim	isatty	vsyncio/fileimpl/rawio/virt.html#isatty.e	method isatty(f: VirtFileIO): bool		347
+nim	getBlkSize	vsyncio/fileimpl/rawio/virt.html#getBlkSize.e	method getBlkSize(f: VirtFileIO): Blksize		351
+nim	truncate	vsyncio/fileimpl/rawio/virt.html#truncate.e	method truncate(f: VirtFileIO; size = f.getFilePos()): int64		356
+nim	setVSyncioBackend	vsyncio/fileimpl/rawio/virt.html#setVSyncioBackend,VsyncioBackend	proc setVSyncioBackend(o: VsyncioBackend)		378
+nim	getVSyncioBackend	vsyncio/fileimpl/rawio/virt.html#getVSyncioBackend	proc getVSyncioBackend(): VsyncioBackend		395

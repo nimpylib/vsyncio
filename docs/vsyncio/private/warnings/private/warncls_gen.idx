@@ -1,0 +1,2 @@
+nimTitle	warncls_gen	vsyncio/private/warnings/private/warncls_gen.html	module vsyncio/private/warnings/private/warncls_gen		0
+nim	gens	vsyncio/private/warnings/private/warncls_gen.html#gens.m,typedesc,	macro gens(Base: typedesc; declClass)		13

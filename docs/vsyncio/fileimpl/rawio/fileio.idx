@@ -1,0 +1,12 @@
+nimTitle	fileio	vsyncio/fileimpl/rawio/fileio.html	module vsyncio/fileimpl/rawio/fileio		0
+nim	FileIO	vsyncio/fileimpl/rawio/fileio.html#FileIO	type FileIO		10
+nim	filePos	vsyncio/fileimpl/rawio/fileio.html#filePos	proc filePos(self: FileIO): var int64		19
+nim	posIsSet	vsyncio/fileimpl/rawio/fileio.html#posIsSet	proc posIsSet(self: FileIO): var bool		20
+nim	getFileHandle	vsyncio/fileimpl/rawio/fileio.html#getFileHandle.e_2	method getFileHandle(f: FileIO): FileHandle		23
+nim	getBlkSize	vsyncio/fileimpl/rawio/fileio.html#getBlkSize.e_2	method getBlkSize(f: FileIO): Blksize		24
+nim	isatty	vsyncio/fileimpl/rawio/fileio.html#isatty.e_2	method isatty(f: FileIO): bool		31
+nim	truncate	vsyncio/fileimpl/rawio/fileio.html#truncate.e_2	method truncate(f: FileIO; size = f.getFilePos()): int64		33
+nim	setFilePos	vsyncio/fileimpl/rawio/fileio.html#setFilePos.e,,int64,FileSeekPos_2	method setFilePos(f: FileIO; pos: int64; rel: FileSeekPos = fspSet)		37
+nim	getFilePos	vsyncio/fileimpl/rawio/fileio.html#getFilePos.e_2	method getFilePos(f: FileIO): int64		48
+nim	endOfFileMayErr	vsyncio/fileimpl/rawio/fileio.html#endOfFileMayErr.e_2	method endOfFileMayErr(f: FileIO): bool		49
+nim	flush	vsyncio/fileimpl/rawio/fileio.html#flush.e_2	method flush(f: FileIO)		55

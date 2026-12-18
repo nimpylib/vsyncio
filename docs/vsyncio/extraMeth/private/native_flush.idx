@@ -1,0 +1,2 @@
+nimTitle	native_flush	vsyncio/extraMeth/private/native_flush.html	module vsyncio/extraMeth/private/native_flush		0
+nim	flush	vsyncio/extraMeth/private/native_flush.html#flush	proc flush(f: syncio.File)		4

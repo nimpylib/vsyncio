@@ -1,0 +1,4 @@
+nimTitle	base	vsyncio/fileimpl/rawio/base.html	module vsyncio/fileimpl/rawio/base		0
+nim	RawIOBase	vsyncio/fileimpl/rawio/base.html#RawIOBase	type RawIOBase		6
+nim	initBufAsPy	vsyncio/fileimpl/rawio/base.html#initBufAsPy.e,,int_2	method initBufAsPy(f: RawIOBase; buf: int)		10
+nim	pushCharBack	vsyncio/fileimpl/rawio/base.html#pushCharBack.e,,char_2	method pushCharBack(f: RawIOBase; c: char)		12
