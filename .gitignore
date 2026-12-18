@@ -1,4 +1,5 @@
 /bin/
+/docs/
 # result of `nimble develop`
 /nimble.paths
 # result of `testament`
