@@ -4,7 +4,6 @@
 import std/macros
 import std/syncio
 
-import ../../private/consts
 import ../../extra/truncate
 import ../../extraMeth/private/native_flush
 
